@@ -11,11 +11,15 @@ async function test(spectators, fault) {
       database:"quizotab_pilot",runtimeRole:"quizotab_pilot_app",setupRole:"quizotab_pilot_setup"},
     rooms:[0,1].map(i=>({id:randomUUID(),context:"room"+i,round:"round",judge:2+i,host:4+i,
       teams:[0,1].map(j=>({id:randomUUID(),name:"Synthetic "+i+j})),questions:Array.from({length:n},(_,q)=>"q"+q)}))};
-  const s={observer:"s".repeat(32),owner:"owner",judges:["judge0","judge1"],hosts:["host0","host1"],guestCode:"ABCDEF"};
+  const s={observer:"s".repeat(32),owner:"owner",judges:["judge0","judge1"],hosts:["host0","host1"],guestCode:"ABCDEF",protectionBypass:randomUUID()};
   const rows=[],log=[];
   let shared=true,revoked=false;
   const json=(value,status=200)=>Response.json(value,{status});
   const transport=async(url,options)=>{
+    assert.equal(url.origin,m.origin);
+    assert.equal(options.redirect,"error");
+    assert.equal(options.headers["x-vercel-protection-bypass"],s.protectionBypass);
+    assert.ok(!url.href.includes(s.protectionBypass));
     const parts=url.pathname.split("/"),room=m.rooms.find(r=>r.id===parts[5]);
     const i=m.rooms.indexOf(room),cookie=options.headers.cookie?.split("=")[1],body=options.body?JSON.parse(options.body):{};
     if(url.pathname==="/api/staging/acceptance") return json({id:m.tournament,owner:m.owner,project:m.project,commit:m.commit,origin:m.origin,
@@ -48,11 +52,14 @@ async function test(spectators, fault) {
   };
   const {digest}=describeStagingFixture({purpose:"synthetic-staging-acceptance",pins:m.pins,origin:m.origin,project:m.project,tournament:m.tournament,spectators:m.spectators});
   await assert.rejects(rehearsal(m,s,()=>{}, {transport:()=>assert.fail("Premature HTTPS connection")}),/independent approval/);
+  await assert.rejects(rehearsal(m,s,()=>{}, {transport:()=>assert.fail("Premature HTTPS connection"),
+    trusted:[digest],hobbyProjects:[m.project]}),/unavailable on Hobby/);
   const run=()=>rehearsal(m,s,msg=>log.push(msg),{transport,intervalScale:0,trusted:[digest]});
   if(fault) {await assert.rejects(run());assert.equal(rows.length,0);return;}
   const report=await run();
   assert.equal(report.entries,n*4);assert.equal(report.events,n*8);
   assert.equal(report.errors,0);assert.ok(revoked&&!shared);
+  assert.ok(!JSON.stringify([report,log]).includes(s.protectionBypass));
   assert.equal(log.filter(msg=>msg.action==="submit").length,n*4);
 }
 for(const level of [30,60]) await test(level);

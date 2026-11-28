@@ -1,16 +1,34 @@
 import "server-only";
 import {readPins, pilotUrl} from "./db/pilot-target";
-import {approvedStagingFixtures,stagingApproval} from "./db/staging-approval";
+import {approvedStagingFixtures,hobbyStagingProjects,stagingApproval} from "./db/staging-approval";
 
-export function stagingEnabled(settings = process.env) {
-  return settings.QUIZOTAB_STAGE !== undefined || settings.VERCEL_TARGET_ENV === "staging" || settings.STAGING_VERCEL_PROJECT_ID !== undefined;
+function usesPilotDatabase(settings: NodeJS.ProcessEnv) {
+  if (settings.VERCEL !== "1" || !settings.DATABASE_URL) return false;
+  try {
+    const url = new URL(settings.DATABASE_URL);
+    return decodeURIComponent(url.pathname) === "/quizotab_pilot" ||
+      decodeURIComponent(url.username) === "quizotab_pilot_app";
+  } catch {
+    throw new Error("Invalid deployment database URL.");
+  }
+}
+
+export function stagingEnabled(settings = process.env, hobbyProjects = hobbyStagingProjects) {
+  return settings.QUIZOTAB_STAGE !== undefined || settings.VERCEL_TARGET_ENV === "staging" ||
+    Object.keys(settings).some(key => key.startsWith("STAGING_")) ||
+    hobbyProjects.includes(settings.VERCEL_PROJECT_ID ?? "") ||
+    (settings.VERCEL === "1" && settings.QUIZOTAB_PILOT_PINS !== undefined) || usesPilotDatabase(settings);
 }
 
 // Provision these independently from the deployment credential store.
-export function stagingConfig(settings = process.env, trusted=approvedStagingFixtures) {
+export function stagingConfig(settings = process.env, trusted=approvedStagingFixtures, hobbyProjects=hobbyStagingProjects) {
   const refuse = () => { throw new Error("Unsafe staging configuration."); };
   if (settings.QUIZOTAB_STAGE !== "staging" || settings.NODE_ENV !== "production" ||
-      settings.VERCEL!=="1" || settings.VERCEL_TARGET_ENV!=="staging") refuse();
+      settings.VERCEL!=="1") refuse();
+  if (hobbyProjects.includes(settings.VERCEL_PROJECT_ID ?? "")) {
+    if (settings.VERCEL_TARGET_ENV !== "preview" || settings.VERCEL_ENV !== "preview") refuse();
+  } else if (settings.VERCEL_TARGET_ENV !== "staging" ||
+      (settings.VERCEL_ENV !== undefined && settings.VERCEL_ENV !== "preview")) refuse();
   if (!settings.STAGING_VERCEL_PROJECT_ID?.startsWith("prj_") || settings.VERCEL_PROJECT_ID!==settings.STAGING_VERCEL_PROJECT_ID) refuse();
   let origin:URL;
   try {origin=new URL(settings.APP_URL ?? "");} catch {throw new Error("Invalid staging origin.");}
@@ -29,7 +47,8 @@ export function stagingConfig(settings = process.env, trusted=approvedStagingFix
   const excluded=/^(?:DATABASE_|DIRECT_URL|DB_|PRISMA_DATABASE_URL|POSTGRES|PG(?:HOST|PORT|DATABASE|USER|PASSWORD|SERVICE|SSL|OPTIONS)|DEV_NEON_|NEON_API_KEY|NODE_TLS_REJECT_UNAUTHORIZED|NODE_EXTRA_CA_CERTS|SUPABASE_SERVICE_ROLE_KEY|SNIPPE_|SMTP_|QUIZOTAB_PILOT_)/i;
   if (Object.keys(settings).some(key=>excluded.test(key) && !["DATABASE_URL","QUIZOTAB_PILOT_PINS"].includes(key))) refuse();
   if (Object.entries(settings).some(([key,value])=>key.startsWith("NEXT_PUBLIC_") &&
-    (/SECRET|PASSWORD|DATABASE|SMTP|PRIVATE_KEY|ACCESS_TOKEN/i.test(key) ||
+    (/SECRET|PASSWORD|DATABASE|SMTP|PRIVATE_KEY|ACCESS_TOKEN|BYPASS/i.test(key) ||
+     (settings.VERCEL_AUTOMATION_BYPASS_SECRET && value?.includes(settings.VERCEL_AUTOMATION_BYPASS_SECRET)) ||
      secrets.some(secret=>value?.includes(secret!)) || value?.includes(settings.DATABASE_URL!)))) refuse();
   return {origin:origin.origin,pins};
 }

@@ -6,7 +6,7 @@ import {isAbsolute} from "node:path";
 import {setTimeout as sleep} from "node:timers/promises";
 import {z} from "zod";
 import {readPins} from "../lib/db/pilot-target.ts";
-import {stagingApproval} from "../lib/db/staging-approval.ts";
+import {hobbyStagingProjects,stagingApproval} from "../lib/db/staging-approval.ts";
 
 const label=z.string().min(1).max(120);
 const actor=z.number().int().positive();
@@ -20,8 +20,9 @@ const credentials=z.strictObject({observer:credential.min(32),guestCode:z.string
 const pct=(values,p)=>[...values].sort((a,b)=>a-b)[Math.ceil(p*values.length)-1];
 const allowed=(value,keys)=>assert.ok(value && Object.keys(value).every(key=>keys.includes(key)),"Unexpected spectator field");
 
-export async function rehearsal(raw,privateInput,record,{transport=fetch,intervalScale=1,trusted}={}) {
+export async function rehearsal(raw,privateInput,record,{transport=fetch,intervalScale=1,trusted,hobbyProjects=hobbyStagingProjects}={}) {
   const m=manifest.parse(raw), secrets=credentials.parse(privateInput), pins=readPins(m.pins), origin=new URL(m.origin);
+  if (hobbyProjects.includes(m.project)) throw new Error("Load testing is unavailable on Hobby.");
   stagingApproval({purpose:"synthetic-staging-acceptance",pins,origin:m.origin,project:m.project,tournament:m.tournament,spectators:m.spectators},trusted);
   assert.ok(origin.protocol==="https:" && origin.origin===m.origin && pins.projectId!=="noisy-violet-99522280" &&
     pins.branchId!=="br-restless-king-bdli89ow" && pins.endpointId!=="ep-long-fog-bdc5rxjn" && m.project.startsWith("prj_"));

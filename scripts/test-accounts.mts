@@ -7,7 +7,7 @@ import { mock } from "node:test";
 import {readFileSync} from "node:fs";
 import {NextRequest} from "next/server";
 import {proxy} from "../proxy";
-import {stagingConfig} from "../lib/staging";
+import {stagingConfig,stagingEnabled} from "../lib/staging";
 import {describeStagingFixture} from "../lib/db/staging-approval";
 import { createSession, getSession, destroySession, listDevices, revokeDevice } from "@/lib/auth/session";
 import {scoreSubmissionHandler} from "@/lib/tournament/room-handlers";
@@ -220,6 +220,25 @@ await check("staging session revocation, expiration, rotation and canonical ingr
     Object.assign(settings,{STAGING_SPECTATORS:"30",VERCEL:"1",VERCEL_TARGET_ENV:"staging"});
     assert.throws(()=>stagingConfig(settings));
     assert.equal(stagingConfig(settings,trusted).origin,origin);
+    const projects=[settings.VERCEL_PROJECT_ID];
+    const preview={...settings,VERCEL_ENV:"preview",VERCEL_TARGET_ENV:"preview"};
+    assert.equal(stagingConfig(preview,trusted,projects).origin,origin);
+    assert.throws(()=>stagingConfig(preview,trusted));
+    const ordinaryPreview={NODE_ENV:"production" as const,VERCEL:"1",VERCEL_ENV:"preview",VERCEL_TARGET_ENV:"preview",VERCEL_PROJECT_ID:"prj_original"};
+    assert.equal(stagingEnabled(ordinaryPreview,projects),false);
+    const misrouted={...ordinaryPreview,DATABASE_URL:settings.DATABASE_URL};
+    assert.ok(stagingEnabled(misrouted,projects));
+    assert.throws(()=>stagingConfig(misrouted,trusted,projects));
+    const stripped={...ordinaryPreview,VERCEL_PROJECT_ID:projects[0]};
+    assert.equal(stagingEnabled(stripped,projects),true);
+    assert.throws(()=>stagingConfig(stripped,trusted,projects));
+    for (const extra of [{QUIZOTAB_STAGE:undefined},{STAGING_VERCEL_PROJECT_ID:undefined},{VERCEL_PROJECT_ID:"prj_original"},
+      {STAGING_VERCEL_PROJECT_ID:"prj_original",VERCEL_PROJECT_ID:"prj_original"},{VERCEL_ENV:undefined},{VERCEL_ENV:"production"},
+      {VERCEL_TARGET_ENV:"staging"},{APP_URL:"https://other.test"},{STAGING_TOURNAMENT_ID:crypto.randomUUID()},
+      {NEXT_PUBLIC_PROTECTION_BYPASS:"test-only"},{VERCEL_AUTOMATION_BYPASS_SECRET:"test-only",NEXT_PUBLIC_SETTING:"test-only"},
+      {QUIZOTAB_PILOT_PINS:undefined},{DATABASE_URL:settings.DATABASE_URL.replace("ep-staging","ep-original")}]) {
+      assert.throws(()=>stagingConfig({...preview,...extra},trusted,projects));
+    }
     for(const extra of [{APP_URL:"http://example.test"},{DATABASE_URL_UNPOOLED:"forbidden"},{QUIZOTAB_PILOT_PINS:""},
       {NEXT_PUBLIC_EXAMPLE:settings.STAGING_OBSERVER_SECRET},{NEXT_PUBLIC_DATABASE_URL:"forbidden"},{SMTP_HOST:"example.invalid"},{SNIPPE_API_KEY:"forbidden"},
       {QUIZOTAB_PILOT_PINS:JSON.stringify({...pins,projectId:"noisy-violet-99522280"})}]) assert.throws(()=>stagingConfig({...settings,...extra},trusted));
