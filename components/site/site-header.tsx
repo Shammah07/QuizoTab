@@ -18,7 +18,7 @@ export function SiteHeader({ lang, t, session }: { lang: Lang; t: Translate; ses
       <div className="flex h-16 items-center justify-between gap-4">
         <Logo />
 
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label={t("Main navigation")} className="hidden items-center gap-1 lg:flex">
           <a href="#steps" className={linkClass}>
             {t("Features")}
           </a>
@@ -31,6 +31,7 @@ export function SiteHeader({ lang, t, session }: { lang: Lang; t: Translate; ses
           <Link href="/play" className={linkClass}>
             {t("Join")}
           </Link>
+          <Link href="/host/t" className={linkClass}>{t("Watch")}</Link>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -55,6 +56,11 @@ export function SiteHeader({ lang, t, session }: { lang: Lang; t: Translate; ses
           </span>
         </div>
       </div>
+      <nav aria-label={t("Main navigation")} className="grid grid-cols-3 border-t border-line text-center text-sm font-semibold lg:hidden">
+        <Link className="flex min-h-11 items-center justify-center" href="/play">{t("Join a quiz")}</Link>
+        <Link className="flex min-h-11 items-center justify-center" href="/quiz">{t("Host a quiz")}</Link>
+        <Link className="flex min-h-11 items-center justify-center" href="/host/t">{t("Watch")}</Link>
+      </nav>
     </header>
   );
 }

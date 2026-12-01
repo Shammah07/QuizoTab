@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync,writeFileSync,readFileSync,rmSync } from "node:fs";
+import { existsSync,mkdtempSync,writeFileSync,readFileSync,rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join,resolve } from "node:path";
 import { createServer } from "node:net";
@@ -13,11 +13,17 @@ import { preparePilotSchema } from "./pilot-migration.ts";
 import { pilotHostAdmission, readHostApproval } from "./pilot-host-admission.ts";
 import { pilotScorePermissions } from "./pilot-score-permissions.ts";
 import { pilotAdmission } from "./pilot-upgrade.ts";
+import { rejectInherited } from "../lib/db/pilot-target.ts";
 
 const pins={projectId:"noisy-violet-99522280",branchId:"br-restless-king-bdli89ow",endpointId:"ep-long-fog-bdc5rxjn",
   directHost:"ep-long-fog-bdc5rxjn.c-8.us-east-2.aws.neon.tech",database:"quizotab_pilot",setupRole:"quizotab_pilot_setup",runtimeRole:"quizotab_pilot_app"};
 
 const bin = resolve(process.argv[2]);
+if (process.argv.includes("--visual")) {
+  rejectInherited(process.env);
+  for (const file of [".env",".env.local",".env.development",".env.development.local"])
+    assert.ok(!existsSync(file),"Local visual review requires a checkout without application dotenv files.");
+}
 const dir = mkdtempSync(join(tmpdir(),"quizotab-admission-"));
 const data = join(dir,"data"), pwfile = join(dir,"pw");
 const password = randomBytes(32).toString("hex");
@@ -51,7 +57,10 @@ try {
     set session authorization quizotab_pilot_setup; set neon.project_id='${pins.projectId}';
     set neon.branch_id='${pins.branchId}'; set neon.endpoint_id='${pins.endpointId}'`);
   const db=drizzle(admin);
-  if(process.argv.includes("--staging")) {
+  if(process.argv.includes("--visual")) {
+    const {visualReview}=await import("./visual-review.mjs");
+    await visualReview({admin,bootstrap,dir,port});
+  } else if(process.argv.includes("--staging")) {
     const {testStagingProvision}=await import("./test-staging-provision.mjs");
     await testStagingProvision({admin,app,connect,dir});
   } else {
