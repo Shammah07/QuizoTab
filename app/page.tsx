@@ -201,7 +201,7 @@ export default async function HomePage() {
             <p className={sectionText}>
               {t("Submit a score as the judge, verify it as the room host, and watch the official standings update.")}
             </p>
-            <TournamentDemo
+            <TournamentDemo sw={lang==="sw"}
               labels={{
                 judge: t("Judge submission"),
                 admin: t("Room-host verification"),

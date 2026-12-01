@@ -400,7 +400,7 @@ function Confetti({ on }: { on: boolean }) {
   const [pieces, setPieces] = useState<Array<{ left: number; color: string; duration: number; delay: number }>>([]);
   useEffect(() => {
     if (!on || reducedMotion()) return;
-    const colors = ["#2f6bff", "#ffb300", "#2ee6a6", "#ff3b5c", "#ffffff"];
+    const colors = ["#24476b", "#f7eddf", "#0f766e", "#f5f1e8", "#fcfbf8"];
     const show = window.setTimeout(() => {
       setPieces(Array.from({ length: 80 }, () => ({ left: Math.random() * 100, color: colors[Math.floor(Math.random() * colors.length)], duration: 2.5 + Math.random() * 2.5, delay: 1.2 + Math.random() * 1.5 })));
     }, 0);

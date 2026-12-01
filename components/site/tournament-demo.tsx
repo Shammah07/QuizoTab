@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, Monitor, RotateCcw, ShieldCheck, Smartphone } from "lucide-react";
-import { useState } from "react";
+import { ArrowDown, ArrowUp, Check, Monitor, Pause, Play, RotateCcw, ShieldCheck, Smartphone } from "lucide-react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
@@ -36,53 +36,67 @@ export type TournamentDemoLabels = {
 
 type Phase = "judge" | "admin" | "room";
 
-export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
-  const [phase, setPhase] = useState<Phase>("judge");
-  const [view, setView] = useState<Phase>("judge");
-  const [round, setRound] = useState(1);
-  const [scores, setScores] = useState({ kilimanjaro: 25, mwanza: 30 });
-  const [submitted, setSubmitted] = useState<typeof scores | null>(null);
-  const [totals, setTotals] = useState(() => Object.fromEntries(INITIAL_TEAMS.map((team) => [team.name, team.total])));
+const delays = [1200, 1100, 1700, 500, 3000, 500, 5500];
+const initial = { tick: 0, view: "judge" as Phase, scores: { kilimanjaro: 25, mwanza: 30 }, paused: false };
+type Action = {type:"advance"|"toggle"|"reset"|"submit"|"approve"} | {type:"view";view:Phase} |
+  {type:"adjust";team:keyof typeof initial.scores;amount:number};
 
-  const standings = INITIAL_TEAMS.map((team) => ({ ...team, total: totals[team.name] ?? team.total })).sort((a, b) => b.total - a.total);
-  const status: Record<Phase, string> = {
-    judge: labels.judge,
-    admin: labels.admin,
-    room: labels.room,
-  };
+function phaseAt(tick:number):Phase { return tick < 4 ? "judge" : tick < 6 ? "admin" : "room"; }
 
-  function changeScore(team: keyof typeof scores, change: number) {
-    setScores((current) => ({ ...current, [team]: Math.max(0, current[team] + change) }));
+function workflow(state:typeof initial, action:Action):typeof initial {
+  switch(action.type) {
+    case "advance": {
+      if(state.paused) return state;
+      const tick = (state.tick+1) % delays.length;
+      if(tick===0) return initial;
+      const scores = {...state.scores};
+      if(tick===1) scores.kilimanjaro+=5;
+      if(tick===2) scores.mwanza+=5;
+      return {...state,tick,view:phaseAt(tick),scores};
+    }
+    case "toggle": return {...state,paused:!state.paused,view:phaseAt(state.tick)};
+    case "reset": return {...initial,paused:state.paused};
+    case "view": return {...state,view:action.view,paused:true};
+    case "adjust": return state.tick<4 ? {...state,paused:true,scores:{...state.scores,[action.team]:Math.max(0,state.scores[action.team]+action.amount)}} : state;
+    case "submit": return state.tick<4 ? {...state,tick:4,view:"admin",paused:true} : state;
+    case "approve": return phaseAt(state.tick)==="admin" ? {...state,tick:6,view:"room",paused:true} : state;
   }
+}
 
-  function submitScore() {
-    setSubmitted(scores);
-    setPhase("admin");
-    setView("admin");
-  }
-
-  function approveScore() {
-    if (!submitted) return;
-    setTotals((current) => ({
-      ...current,
-      "Kilimanjaro High": (current["Kilimanjaro High"] ?? 0) + submitted.kilimanjaro,
-      "Mwanza Owls": (current["Mwanza Owls"] ?? 0) + submitted.mwanza,
-    }));
-    setPhase("room");
-    setView("room");
-  }
-
-  function nextRound() {
-    setRound((current) => current + 1);
-    setScores({ kilimanjaro: 0, mwanza: 0 });
-    setSubmitted(null);
-    setPhase("judge");
-    setView("judge");
-  }
-
+export function TournamentDemo({ labels, sw }: { labels: TournamentDemoLabels; sw:boolean }) {
+  const [state,dispatch]=useReducer(workflow,initial);
+  const {scores,tick,view}=state;
+  const root=useRef<HTMLDivElement>(null);
+  const [visible,setVisible]=useState(false);
+  const [reduced,setReduced]=useState(true);
+  const [tabVisible,setTabVisible]=useState(false);
+  useEffect(()=>{
+    const media=matchMedia("(prefers-reduced-motion: reduce)");
+    const motion=()=>setReduced(media.matches);
+    const visibility=()=>setTabVisible(!document.hidden);
+    motion();visibility();
+    const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));
+    if(root.current) observer.observe(root.current);
+    media.addEventListener("change",motion);
+    document.addEventListener("visibilitychange",visibility);
+    return ()=>{observer.disconnect();media.removeEventListener("change",motion);document.removeEventListener("visibilitychange",visibility)};
+  },[]);
+  useEffect(()=>{
+    if(reduced || state.paused || !visible || !tabVisible) return;
+    const timer=setTimeout(()=>dispatch({type:"advance"}),delays[tick]);
+    return ()=>clearTimeout(timer);
+  },[tick,reduced,state.paused,visible,tabVisible]);
+  const phase=phaseAt(tick);
+  const submitted=phase!=="judge" ? scores : null;
+  const standings=INITIAL_TEAMS.map(team=>({...team,total:team.total+(phase==="room" ?
+    (team.name==="Kilimanjaro High"?scores.kilimanjaro:team.name==="Mwanza Owls"?scores.mwanza:0):0)})).sort((a,b)=>b.total-a.total);
+  const status={judge:labels.judge,admin:labels.admin,room:labels.room};
+  const instructions=sw ? {judge:"Rekebisha alama za timu kisha uziwasilishe.",admin:"Hakiki alama zinazosubiri kabla ya kuziidhinisha.",room:"Alama zilizoidhinishwa sasa zimejumuishwa katika msimamo rasmi."}
+    : {judge:"Adjust the teams’ points, then submit the scores.",admin:"Check the pending scores before approving them.",room:"The approved points now count in the official standings."};
   return (
-    <div>
-      <ol aria-label={labels.demoSteps} className="mb-5 grid gap-2 sm:grid-cols-3">
+    <div ref={root} className="workflow" data-view={view} data-tick={tick}>
+      <div className="flex flex-wrap items-center gap-2">
+      <ol aria-label={labels.demoSteps} className="flex flex-wrap gap-2">
         {(["judge", "admin", "room"] as const).map((step, index) => {
           const current = step === phase;
           const complete = index < (phase === "judge" ? 0 : phase === "admin" ? 1 : 2);
@@ -98,7 +112,7 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
               <button type="button" className="flex w-full items-center gap-3 px-4 py-3 text-left"
                 aria-pressed={view === step} aria-controls={"demo-view-"+step}
                 onClick={() => {
-                  setView(step);
+                  dispatch({type:"view",view:step});
                   document.getElementById("demo-view-"+step)?.focus();
                 }}>
               <span className="grid size-7 shrink-0 place-items-center border border-current text-xs tabular-nums">
@@ -110,8 +124,13 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
           );
         })}
       </ol>
-
-      <div className="grid gap-4 lg:grid-cols-3">
+      {!reduced && <button type="button" className="workflow-control" onClick={()=>dispatch({type:"toggle"})}
+        aria-label={state.paused?(sw?"Endelea":"Resume demonstration"):(sw?"Sitisha":"Pause demonstration")}>
+        {state.paused?<Play size={16}/>:<Pause size={16}/>}</button>}
+      <button type="button" className="workflow-control" aria-label={sw?"Anza tena":"Restart demonstration"} onClick={()=>dispatch({type:"reset"})}><RotateCcw size={16}/></button>
+      </div>
+      <p className="my-4 min-h-12 border-l-4 border-live pl-4 font-semibold">{instructions[phase]}</p>
+      <div className="workflow-screens">
         <section id="demo-view-judge" tabIndex={-1} aria-label={labels.judge} className={cn("border bg-panel transition-colors", phase === "judge" ? "border-live" : "border-line")}>
           <div className="flex items-center gap-3 border-b border-line bg-panel-2 px-4 py-3">
             <Smartphone aria-hidden="true" className="size-5 text-live" />
@@ -119,7 +138,7 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
               <h3 className="font-bold text-white">{labels.judge}</h3>
               <p className="text-xs text-muted">{labels.semiFinalRoom}</p>
             </div>
-            <span className="ml-auto text-xs font-medium text-muted">{labels.round} {round}</span>
+            <span className="ml-auto text-xs font-medium text-muted">{labels.round} 1</span>
           </div>
 
           <div className="grid gap-3 p-4">
@@ -127,14 +146,14 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
               ["Kilimanjaro High", "kilimanjaro", labels.lowerKilimanjaro, labels.raiseKilimanjaro],
               ["Mwanza Owls", "mwanza", labels.lowerMwanza, labels.raiseMwanza],
             ] as const).map(([name, key, lowerLabel, raiseLabel]) => (
-              <div key={key} className="flex items-center justify-between gap-3 border border-line bg-studio-deep p-3">
+              <div key={key} data-team={key} className="grid gap-1 border border-line bg-studio-deep p-2">
                 <span className="min-w-0 truncate text-sm font-semibold text-white">{name}</span>
                 <div className="flex shrink-0 items-center gap-2">
                   <button
                     type="button"
                     aria-label={lowerLabel}
                     disabled={phase !== "judge" || scores[key] === 0}
-                    onClick={() => changeScore(key, -5)}
+                    onClick={() => dispatch({type:"adjust",team:key,amount:-5})}
                     className="grid size-9 place-items-center border border-line text-muted transition-colors hover:border-white hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ArrowDown aria-hidden="true" className="size-4" />
@@ -144,7 +163,7 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
                     type="button"
                     aria-label={raiseLabel}
                     disabled={phase !== "judge"}
-                    onClick={() => changeScore(key, 5)}
+                    onClick={() => dispatch({type:"adjust",team:key,amount:5})}
                     className="grid size-9 place-items-center border border-line text-muted transition-colors hover:border-live hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ArrowUp aria-hidden="true" className="size-4" />
@@ -153,13 +172,13 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
               </div>
             ))}
 
-            <Button onClick={submitScore} disabled={phase !== "judge"} className="mt-1 w-full">
-              {labels.submitScore}
+            <Button onClick={()=>dispatch({type:"submit"})} disabled={phase !== "judge"} className="mt-1 w-full">
+              {submitted?labels.submitted:labels.submitScore}
             </Button>
           </div>
         </section>
 
-        <section id="demo-view-admin" tabIndex={-1} aria-label={labels.admin} aria-live="polite" className={cn("border bg-panel transition-colors", phase === "admin" ? "border-amber" : "border-line")}>
+        <section id="demo-view-admin" tabIndex={-1} aria-label={labels.admin} aria-live={state.paused?"polite":"off"} className={cn("border bg-panel transition-colors", phase === "admin" ? "border-amber" : "border-line")}>
           <div className="flex items-center gap-3 border-b border-line bg-panel-2 px-4 py-3">
             <ShieldCheck aria-hidden="true" className="size-5 text-amber" />
             <div className="min-w-0">
@@ -183,7 +202,7 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
                     <span className="font-display font-extrabold tabular-nums text-white">{submitted.mwanza} {labels.points}</span>
                   </div>
                 </div>
-                <Button onClick={approveScore} className="mt-auto w-full bg-amber text-studio hover:bg-amber/90">
+                <Button onClick={()=>dispatch({type:"approve"})} className="mt-auto w-full bg-amber text-studio hover:bg-amber/90">
                   <Check aria-hidden="true" className="mr-2 size-4" />
                   {labels.approveScore}
                 </Button>
@@ -199,7 +218,7 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
           </div>
         </section>
 
-        <section id="demo-view-room" tabIndex={-1} aria-label={labels.room} aria-live="polite" className={cn("border bg-panel transition-colors", phase === "room" ? "border-good" : "border-line")}>
+        <section id="demo-view-room" tabIndex={-1} aria-label={labels.room} aria-live={state.paused?"polite":"off"} className={cn("border bg-panel transition-colors", phase === "room" ? "border-good" : "border-line")}>
           <div className="flex items-center gap-3 border-b border-line bg-panel-2 px-4 py-3">
             <Monitor aria-hidden="true" className="size-5 text-good" />
             <div className="min-w-0">
@@ -221,12 +240,12 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
               ))}
             </ol>
             {phase === "room" && (
-              <Button variant="line" onClick={nextRound} className="mt-3 w-full">
+              <Button variant="line" onClick={()=>dispatch({type:"reset"})} className="mt-3 w-full">
                 <RotateCcw aria-hidden="true" className="mr-2 size-4" />
-                {labels.nextRound}
+                {sw?"Anza tena":"Replay"}
               </Button>
             )}
-            {phase !== "room" && <p className="mt-3 border-t border-line pt-3 text-xs text-muted">{labels.waitingForJudge}</p>}
+            {phase !== "room" && <p className="mt-3 border-t border-line pt-3 text-xs text-muted">{phase === "admin" ? labels.submitted : labels.waitingForJudge}</p>}
           </div>
         </section>
       </div>

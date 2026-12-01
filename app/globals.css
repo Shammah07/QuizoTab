@@ -1,37 +1,35 @@
 @import "tailwindcss";
 
-/* QuizoTab's studio palette: a flat graphite set like a live sports broadcast, with one electric
-   blue marking what is live and amber for whoever leads. Each colour becomes a Tailwind class:
-   bg-studio, text-muted, border-line, bg-live, text-amber, ... */
+/* High-contrast competition surfaces. Reading surfaces use the daylight tokens below. */
 @theme {
-  --color-studio: #15171c;
-  --color-studio-deep: #0f1115;
-  --color-panel: #1e2128;
-  --color-panel-2: #262a33;
-  --color-live: #2f6bff;
-  --color-live-deep: #1e4ed8;
+  --color-studio: #142c46;
+  --color-studio-deep: #142c46;
+  --color-panel: #24476b;
+  --color-panel-2: #24476b;
+  --color-live: #0f766e;
+  --color-live-deep: #24476b;
   --color-amber: #ffb300;
   --color-text: #f5f6f8;
-  --color-muted: #9aa1ae;
+  --color-muted: #dadfd9;
   --color-line: rgba(245, 246, 248, 0.12);
   --color-good: #2ee6a6;
   --color-bad: #ff3b5c;
 
   /* Names from the old night palette, kept so pages not restyled yet still match the new set */
-  --color-night: #15171c;
-  --color-night-deep: #0f1115;
-  --color-violet: #262a33;
-  --color-magenta: #2f6bff;
-  --color-cyan: #2f6bff;
+  --color-night: #142c46;
+  --color-night-deep: #142c46;
+  --color-violet: #24476b;
+  --color-magenta: #0f766e;
+  --color-cyan: #0f766e;
   --color-gold: #ffb300;
-  --color-purple: #5b7bff;
+  --color-purple: #24476b;
   --color-coral: #ff6b6b;
   --color-bronze: #d9a066;
   --color-silver: #3a3f4b;
 
-  /* A flat blue ring instead of the old glow */
-  --shadow-neon: 0 0 0 3px rgba(47, 107, 255, 0.3);
-  --shadow-neon-strong: 0 0 0 4px rgba(47, 107, 255, 0.45);
+  /* Teal focus rings. */
+  --shadow-neon: 0 0 0 3px rgba(15, 118, 110, 0.3);
+  --shadow-neon-strong: 0 0 0 4px rgba(15, 118, 110, 0.45);
 
   --container-page: 1100px;
 }
@@ -270,7 +268,7 @@ textarea::placeholder {
 .product-categories,.category-trigger,.product-toggle {display:flex;align-items:center}
 .category-trigger,.product-toggle {gap:.3rem;min-height:44px;padding:.45rem .55rem;font-weight:650;font-size:.92rem}
 .category-trigger[aria-expanded=true],.category-trigger:hover,.product-panel a:hover,.product-panel a:focus-visible {background:var(--color-panel-2);color:var(--color-live-deep)}
-.product-panel {position:absolute;top:100%;min-width:15rem;background:var(--color-panel);padding:1rem;border:1px solid var(--color-line);border-radius:0 0 .65rem .65rem;box-shadow:0 14px 30px #10234717;max-height:72dvh;overflow:auto}
+.product-panel {position:absolute;top:100%;min-width:15rem;background:var(--color-panel);padding:1rem;border:1px solid var(--color-line);border-radius:0 0 .65rem .65rem;box-shadow:0 14px 30px #142c4617;max-height:72dvh;overflow:auto}
 .product-panel.mega {left:10%;right:10%;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
 .product-panel h2 {font-size:.83rem;font-weight:750;color:var(--color-muted);padding:.5rem .7rem}
 .product-panel a {display:block;padding:.65rem .7rem;min-height:44px;font-weight:650;border-radius:.35rem}
@@ -314,3 +312,29 @@ textarea::placeholder {
     opacity: 0.8;
   }
 }
+
+@media (min-width: 740px) {
+  .audience-layout {grid-template-columns:minmax(0,3fr) minmax(0,7fr)}
+  .audience-layout [role=tabpanel] {grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(.75rem,2vw,1.75rem)}
+}
+.workflow-control {display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--soft-border);border-radius:50%;cursor:pointer}
+.workflow-screens {display:grid;gap:clamp(.65rem,1.3vw,1.1rem);align-items:start}
+.workflow-screens section {min-width:0;border-radius:1rem;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+#demo-view-judge {border-radius:1.7rem;border-width:3px}
+#demo-view-room {border-top:5px solid var(--maritime)}
+.workflow[data-view=judge] #demo-view-judge,.workflow[data-view=admin] #demo-view-admin,.workflow[data-view=room] #demo-view-room {box-shadow:0 0 0 2px var(--ocean)}
+.workflow[data-tick="1"] [data-team=kilimanjaro] button:last-child,.workflow[data-tick="2"] [data-team=mwanza] button:last-child,
+.workflow[data-tick="3"] #demo-view-judge button.w-full,.workflow[data-tick="5"] #demo-view-admin button {background:var(--ocean);color:white}
+.workflow[data-tick="6"] #demo-view-room ol {animation:panel-in .45s ease}
+.workflow-screens button {white-space:normal}
+@media(min-width:740px){
+  .workflow-screens {grid-template-columns:minmax(0,.82fr) minmax(0,1fr) minmax(0,1.22fr);min-height:29rem}
+  #demo-view-admin {margin-top:1.75rem}
+  #demo-view-room {margin-top:3.1rem}
+}
+.player-surface form {border-radius:1.25rem}
+.player-surface :is(input,select) {background:var(--porcelain);border-radius:.55rem}
+.player-surface button[type=submit] {border-radius:999px}
+
+.workflow-screens #demo-view-admin {min-height:18.5rem}
+.workflow-screens #demo-view-room {min-height:22rem}

@@ -22,14 +22,16 @@ export function QuizFrame({ links, children, width = "max-w-[920px]" }: { links:
 // The frame around a player's phone screens: logo, the player's name and score, and one centred column
 export function PhoneFrame({ me, children }: { me?: ReactNode; children: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col px-5 pb-8">
-      <div className="flex h-16 shrink-0 items-center justify-between gap-4">
-        <Logo className="text-[22px]" />
-        {me}
+    <div className="daylight player-surface surface-apricot-texture min-h-dvh">
+      <div className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col px-5 pb-8">
+        <div className="flex h-16 shrink-0 items-center justify-between gap-4">
+          <Logo className="text-[22px]" />
+          {me}
+        </div>
+        <main className="flex flex-1 flex-col justify-center py-6" aria-live="polite">
+          {children}
+        </main>
       </div>
-      <main className="flex flex-1 flex-col justify-center py-6" aria-live="polite">
-        {children}
-      </main>
     </div>
   );
 }

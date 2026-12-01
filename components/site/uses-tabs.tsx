@@ -30,7 +30,7 @@ export function UsesTabs({ uses, label }: { uses: Use[]; label: string }) {
   }
 
   return (
-    <div className="grid gap-7 lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="audience-layout grid gap-4">
       <div role="tablist" aria-label={label} aria-orientation="vertical" className="flex flex-col gap-2">
         {uses.map((item, index) => {
           const selected = index === active;
@@ -65,7 +65,7 @@ export function UsesTabs({ uses, label }: { uses: Use[]; label: string }) {
         id="panel-uses"
         role="tabpanel"
         aria-labelledby={`tab-${use.key}`}
-        className="grid items-center gap-7 rounded-xl border border-line bg-panel p-6 motion-safe:animate-[panel-in_0.35s_ease] sm:p-8 md:grid-cols-[1.15fr_1fr]"
+        className="grid items-center gap-7 rounded-xl border border-line bg-panel p-6 motion-safe:animate-[panel-in_0.35s_ease] sm:p-6"
       >
         <div>
           <h3 className="text-[26px] leading-[1.15] font-extrabold text-white">{use.title}</h3>
