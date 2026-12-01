@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Dashboard } from "@/components/host/dashboard";
+import {getLang} from "@/lib/i18n";
 import { isDashboardTab } from "@/components/host/dashboard-tabs";
 import { HostFrame } from "@/components/host/frame";
 import { getSession } from "@/lib/auth/session";
@@ -25,7 +26,7 @@ export default async function TournamentPage({ params, searchParams }: PageProps
 
   return (
     <HostFrame wide>
-      <Dashboard initial={view} initialTab={isDashboardTab(tab) ? tab : "overview"} audienceUrl={audienceUrl(id)} judgeUrl={judgeUrl(id)} />
+      <Dashboard lang={await getLang()} initial={view} initialTab={isDashboardTab(tab) ? tab : "overview"} audienceUrl={audienceUrl(id)} judgeUrl={judgeUrl(id)} />
     </HostFrame>
   );
 }

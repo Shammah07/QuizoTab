@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/site/logo";
 import { cn } from "@/lib/cn";
+import { FrameLinks } from "./frame-links";
 
 // The frame around the quiz pages a host or visitor reads on a normal screen:
 // logo, a few links back out, and one column of content
@@ -9,15 +9,9 @@ export function QuizFrame({ links, children, width = "max-w-[920px]" }: { links:
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-line px-(--edge)">
-        <div className="mx-auto flex h-16 max-w-page items-center justify-between gap-4">
+        <div className="mx-auto flex min-h-16 max-w-page flex-wrap items-center justify-between gap-x-4 py-2">
           <Logo />
-          <nav className="flex flex-wrap items-center justify-end gap-1">
-            {links.map((link) => (
-              <Link key={link.href} href={link.href} className="px-3 py-2 text-[14px] font-medium text-muted transition-colors hover:text-white">
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+          <FrameLinks links={links}/>
         </div>
       </header>
       <main className={cn("mx-auto w-full flex-1 px-6 py-12", width)}>{children}</main>

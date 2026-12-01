@@ -23,7 +23,7 @@ The optional scripts/test-visual-review.mjs runs against this loopback server wi
 |---|---|---|
 | Homepage, landing sections, navigation, footer, support and metadata | Functional but visually incomplete | app/page, site-header, site-footer, hero-carousel, uses-tabs and tournament-demo. Browser checked five widths. Mobile now exposes join, host quiz and watch. Review product claims, footer links and both languages with the operator. |
 | Login, registration, recovery, verification, logout | Functional but visually incomplete | Existing auth actions and account regressions; browser authenticated three roles. Review all error and recovery states on mobile. |
-| User dashboard, account settings and device management | Partial | /host and /quiz provide separate owner lists; /staff lists assignments. Session API exists. Missing unified account/settings surface and discoverable device controls. |
+| User dashboard, account settings and device management | Implemented for local review | Signed-in workspaces link to /account for password recovery and logout. Environments using staging session records also show the current device, expiration and individual sign-out controls. Protected HTTPS device testing remains pending. |
 | Live quiz editor, hosting, participants, solo and results | Functional but visually incomplete | QuizEditor, MyQuizzes, BigScreen, PlayScreen and SoloPlay already use the quiz services. Preserve PIN, timing, scoring and result behaviors. Test slow-device transitions. |
 | Tournament creation, owner dashboard and settings | Functional but visually incomplete | /host/new, /host/[id], dashboard and settings-panel. Browser authenticated the owner and opened the actual fixture dashboard. Review destructive confirmations and consolidate operational status. |
 | Teams, rooms, judges and room-host assignment | Functional but visually incomplete | teams-panel, rooms-panel, judges-panel and room-operations-panel; existing assignment and admin browser tests. Full owner-to-assignee handoff still needs browser acceptance. |
@@ -36,6 +36,8 @@ The optional scripts/test-visual-review.mjs runs against this loopback server wi
 | Protected staging, commercial use and real-event capacity | Blocked | Separate operator checkpoints govern installation and deployment. Hobby permits bounded functional review; recovery, capacity and production rollout are separate gates. |
 
 ## Release dependencies and scope decisions
+
+The December 1 owner overview now reads the room operations monitor for staff assignments, fixtures and pending reviews. Review the owner dashboard at /host/[id], assignment links at /staff and device controls at /account. The disposable local launcher uses ordinary authentication. Its account page therefore shows password recovery and logout. The device browser fixture exercises the staging controls with simulated responses, while the account service suite checks actual session retirement. A protected HTTPS session remains part of deployment acceptance.
 
 On the disposable December 1 fixture, independent browser sign-ins produced one approved two-point tournament entry. Direct read-only reconciliation found exactly the submitted and approved events. An earlier dev request timed out during compilation; read-only inspection showed an empty ledger before the successful attempt. In a separate standalone quiz, the owner saved a question and opened a lobby. A player joined from another browser context by PIN and chose the correct answer. The stored answer and player score agreed at 777 points.
 

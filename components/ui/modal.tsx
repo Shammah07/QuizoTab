@@ -28,6 +28,7 @@ export function Modal({ open, onClose, title, closeLabel = "Close", children, cl
   return (
     <dialog
       ref={ref}
+      aria-label={title}
       onClose={onClose}
       // A click on the dimmed area outside the box lands on the dialog element itself
       onClick={(event) => {

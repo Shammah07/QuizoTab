@@ -16,6 +16,7 @@ export default async function QuizzesPage() {
   return (
     <QuizFrame
       links={[
+        { href: "/account", label: "Account" },
         { href: "/quiz/explore", label: "Public quizzes" },
         { href: "/", label: "Back to QuizoTab" },
       ]}

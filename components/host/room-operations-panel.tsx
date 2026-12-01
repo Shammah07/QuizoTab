@@ -73,7 +73,7 @@ function PlanEditor({source,save,cancel,busy,stale}:{source:RoomOperations;save:
   </form>;
 }
 
-export function RoomOperationsPanel({endpoint,adjudication}:{endpoint:string;adjudication:string}) {
+export function RoomOperationsPanel({endpoint,adjudication,overview}:{endpoint:string;adjudication:string;overview?:{lang:"en"|"sw";manage:()=>void}}) {
   const [view,setView]=useState<RoomOperations|null>(null);
   const [editor,setEditor]=useState<RoomOperations|null>(null);
   const [error,setError]=useState("");
@@ -115,6 +115,28 @@ export function RoomOperationsPanel({endpoint,adjudication}:{endpoint:string;adj
       setView(result);setError("");return true;
     } finally {writing.current=false;setBusy(false);}
   };
+  if(overview){
+    const sw=overview.lang==="sw";
+    return <section className="space-y-4"><div className="flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-2xl font-bold">{sw?"Hali ya vyumba":"Room readiness"}</h2>
+      <Button variant="line" onClick={overview.manage}>{sw?"Simamia vyumba":"Manage room operations"}</Button></div>
+      {error?<p role="alert">{error} <button onClick={()=>void read()} className="underline">{sw?"Jaribu tena":"Retry"}</button></p>:
+        !view?<p role="status">{sw?"Inapakia…":"Loading room readiness…"}</p>:<>
+          {!view.rooms.length && <p>{sw?"Hakuna vyumba bado.":"No rooms configured yet."}</p>}
+          {!!view.unassigned.length && <p className="text-amber">{sw?"Ratiba bila chumba":"Fixtures without a room"} · {view.unassigned.length}</p>}
+          <div className="grid gap-3 md:grid-cols-2">{view.rooms.map(r=><article key={r.id} className="min-w-0 space-y-2 border border-line bg-panel p-4">
+            <h3 className="text-lg font-bold">{r.name}</h3>
+            <p>{sw?"Jaji":"Judge"} · {r.staff.filter(s=>s.role==="judge").map(s=>s.name).join(", ") || (sw?"Hajateuliwa":"Unassigned")}</p>
+            <p>{sw?"Mwenyeji":"Room host"} · {r.staff.filter(s=>s.role==="room_host").map(s=>s.name).join(", ") || (sw?"Hajateuliwa":"Unassigned")}</p>
+            <p className="border-t border-line pt-2">{sw?"Zinasubiri ukaguzi":"Pending review"} <strong>{r.pending}</strong> · {sw?"Zimeidhinishwa":"Approved"} <strong>{r.approved}</strong></p>
+            <p>{sw?"Mechi zilizokamilika":"Fixtures completed"} · {r.completed}/{r.contexts.length}</p>
+            {r.missing>0 && <p className="text-sm text-muted">{sw?"Majibu yanayosubiri alama rasmi":"Answers awaiting an official score"} · {r.missing}</p>}
+            {!r.contexts.length && <p className="text-muted">{sw?"Hakuna mechi.":"No fixtures assigned."}</p>}
+            {r.contexts.filter(c=>!c.completed).map(c=><div key={c.id} className="text-sm text-muted"><p>{c.label} · {c.participants.join(" / ")} · {c.released?(sw?"Imetolewa":"Released"):(sw?"Rasimu":"Draft")}</p>
+              {c.reasons.map(reason=><p key={reason} className="text-amber">{reason}</p>)}</div>)}
+          </article>)}</div></>}
+    </section>;
+  }
   return <section className="space-y-5">
     <div className="flex flex-wrap items-center gap-3"><h2 className="text-2xl font-bold">Room operations</h2>
       <Button size="sm" variant="line" disabled={busy} onClick={()=>void read()}>Refresh monitor</Button>

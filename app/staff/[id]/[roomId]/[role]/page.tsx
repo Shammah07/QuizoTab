@@ -8,6 +8,6 @@ export default async function StaffRoomPage({params}:PageProps<"/staff/[id]/[roo
   const session = await getSession();
   if (!session) redirect("/login?next="+encodeURIComponent(`/staff/${encodeURIComponent(id)}/${encodeURIComponent(roomId)}/${role}`));
   const base = `/api/tournaments/${encodeURIComponent(id)}/rooms/${encodeURIComponent(roomId)}`;
-  return <HostFrame links={[{href:"/staff",label:"My room assignments"},{href:"/host",label:"My tournaments"}]}>
+  return <HostFrame>
     <RoomWorkspace key={JSON.stringify([base,role,session.userId])} base={base} role={role} userId={session.userId}/></HostFrame>;
 }

@@ -38,7 +38,7 @@ export function SiteHeader({ lang, t, session }: { lang: Lang; t: Translate; ses
           <LangSwitch lang={lang} />
           {session ? (
             <form action={logoutAction} className="flex items-center gap-2">
-              <span className="hidden max-w-[14ch] truncate text-sm font-medium text-text lg:block">{session.name}</span>
+              <Link href="/account" className="text-sm font-semibold hover:underline">{t("Account")}</Link>
               <button type="submit" title={t("Logout")} aria-label={t("Logout")} className="grid size-[42px] cursor-pointer place-items-center border-2 border-line text-text transition-colors hover:border-text hover:bg-white/5">
                 <LogOut aria-hidden="true" className="size-[18px]" />
               </button>
@@ -50,8 +50,8 @@ export function SiteHeader({ lang, t, session }: { lang: Lang; t: Translate; ses
           )}
           {/* Hidden on phones, where the hero's own button does the same job */}
           <span className="hidden sm:block">
-            <ButtonLink href="/host" size="sm" className="h-[42px] px-5">
-              {t("Host a tournament")}
+            <ButtonLink href={session?.role==="judge"?"/staff":"/host"} size="sm" className="h-[42px] px-5">
+              {t(session?.role==="judge"?"Room assignments":"Host a tournament")}
             </ButtonLink>
           </span>
         </div>

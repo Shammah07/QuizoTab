@@ -28,9 +28,9 @@ import { TeamsPanel, type TeamFields } from "./teams-panel";
 
 const REFRESH_MS = 6000;
 
-type Props = { initial: HostView; initialTab: DashboardTab; audienceUrl: string; judgeUrl: string };
+type Props = { lang:"en"|"sw"; initial: HostView; initialTab: DashboardTab; audienceUrl: string; judgeUrl: string };
 
-export function Dashboard({ initial, initialTab, audienceUrl, judgeUrl }: Props) {
+export function Dashboard({ lang, initial, initialTab, audienceUrl, judgeUrl }: Props) {
   const router = useRouter();
   const [view, setView] = useState(initial);
   const [tab, setTabState] = useState<DashboardTab>(initialTab);
@@ -149,11 +149,11 @@ export function Dashboard({ initial, initialTab, audienceUrl, judgeUrl }: Props)
           <p className="mt-2 text-sm text-muted">{[tournamentSubtitle(view.tournament), FORMATS[format].label, formatDateRange(config.startDate, config.endDate)].filter(Boolean).join(" · ")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ButtonLink href={audienceUrl} variant="line" size="sm" target="_blank" rel="noopener">
+          {(view.sharing.showDraw || view.sharing.showStandings) && <ButtonLink href={audienceUrl} variant="line" size="sm" target="_blank" rel="noopener">
             Audience page
-          </ButtonLink>
-          <ButtonLink href={judgeUrl} variant="line" size="sm">
-            Judge portal
+          </ButtonLink>}
+          <ButtonLink href={view.roomAwards===null?judgeUrl:"/staff"} variant="line" size="sm">
+            {view.roomAwards===null?"Judge portal":lang==="sw"?"Vyumba vyangu":"My room assignments"}
           </ButtonLink>
           <Button
             variant="ghost"
@@ -182,21 +182,24 @@ export function Dashboard({ initial, initialTab, audienceUrl, judgeUrl }: Props)
 
       {shownTab === "overview" && (
         <div className="flex flex-col gap-6">
-          {view.roomAwards && <AdjudicationPanel endpoint={base+"/adjudication"} />}
+          {view.roomAwards!==null && <RoomOperationsPanel endpoint={base+"/operations"} adjudication={base+"/adjudication"}
+            overview={{lang,manage:()=>setTab("operations")}}/>}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <StatCard label="Teams registered" value={teams.length} />
             {view.roomAwards===null && <StatCard label="Scores entered" value={scores.length} tone="live" />}
             {view.roomAwards===null && <StatCard label="Awaiting approval" value={pending} tone={pending > 0 ? "amber" : "muted"} />}
             <StatCard label="Format" value={FORMATS[format].label} />
             <StatCard label="Rounds" value={config.rounds.length} />
-            <StatCard label="Judges" value={view.judges.length} />
+            {view.roomAwards===null && <StatCard label="Judges" value={view.judges.length} />}
           </div>
 
           <div className="grid gap-3 lg:grid-cols-2">
-            <LinkBox label="Audience link" href={audienceUrl} hint="Standings and the released draw, open to everyone" />
-            <LinkBox label="Judge link" href={judgeUrl} hint="Judges sign in here to register teams and enter scores" />
+            {view.sharing.showStandings && <ButtonLink href={audienceUrl.replace(/\/$/,"")+"/standings"} variant="line">{lang==="sw"?"Msimamo rasmi":"Official standings"}</ButtonLink>}
+            <Button variant="line" onClick={()=>setTab("share")}>{lang==="sw"?"Mipangilio ya kushiriki":"Sharing settings"}</Button>
+            {view.roomAwards===null && <LinkBox label="Judge link" href={judgeUrl} hint="Judges sign in here to register teams and enter scores" />}
           </div>
 
+          {view.roomAwards!==null && <AdjudicationPanel endpoint={base+"/adjudication"} />}
           <p className="text-sm text-muted">
             Start another event?{" "}
             <Link href={`/host/new?copy=${id}`} className="font-semibold text-live hover:underline">
