@@ -129,6 +129,8 @@ export function PairingsPanel({ config, teams, scores, fixtureResults, pairings,
   }
 
   const roomLabel = (room: Room) => {
+    // Chair and panel labels belong to the legacy scoring workflow.
+    if (fixtureResults !== null) return room.name;
     const host = judges.find((j) => j.id === room.judgeId);
     const panel = room.panelistIds.map((id) => judges.find((j) => j.id === id)?.name).filter(Boolean);
     return `${room.name}${host ? ` · Host: ${host.name}` : " · No host assigned"}${panel.length ? ` · Panel: ${panel.join(", ")}` : ""}`;

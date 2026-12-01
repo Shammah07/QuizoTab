@@ -127,6 +127,9 @@ export function Dashboard({ lang, initial, initialTab, audienceUrl, judgeUrl }: 
     router.push("/host?deleted=1");
   }
 
+  const finalPair = view.pairings.find(pair=>pair.stage==="final");
+  const finalResult = finalPair && view.fixtureResults?.[finalPair.id];
+  const champion = finalResult?.complete && teams.find(team=>team.id===finalResult.winnerId);
   const tabs = [
     { key: "overview", label: "Overview" },
     { key: "settings", label: "Settings" },
@@ -182,6 +185,28 @@ export function Dashboard({ lang, initial, initialTab, audienceUrl, judgeUrl }: 
 
       {shownTab === "overview" && (
         <div className="flex flex-col gap-6">
+          {champion && <section className="border-l-4 border-good bg-panel p-5">
+            <h2 className="text-xl font-bold">{lang==="sw"?"Matokeo ya fainali":"Official final result"}</h2>
+            <p>{lang==="sw"?"Bingwa":"Champion"} · {champion.name}</p>
+          </section>}
+          <section className="rounded border border-line bg-panel p-5">
+            <h2 className="text-xl font-bold">{lang==="sw"?"Mwongozo wa mratibu":"Organizer setup guide"}</h2>
+            <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                {tab:"settings",label:lang==="sw"?"Sanidi raundi":"Configure rounds",count:config.rounds.length},
+                {tab:"teams",label:lang==="sw"?"Sajili timu":"Register teams",count:teams.length},
+                {tab:"rooms",label:lang==="sw"?"Panga vyumba na maafisa":"Set up rooms and officials",count:view.rooms.length},
+                ...(view.roomAwards!==null?[{tab:"operations",label:lang==="sw"?"Panga maswali":"Configure questions"}]:[]),
+                ...(usesDraw?[{tab:"draw",label:lang==="sw"?"Pitia na toa ratiba":"Review and release fixtures",count:view.pairings.length}]:[]),
+                {tab:view.roomAwards!==null?"operations":"scores",label:lang==="sw"?"Fuatilia matokeo":"Monitor scoring and review"},
+                {tab:"share",label:lang==="sw"?"Shiriki msimamo rasmi":"Manage spectator access"},
+              ].map((step,i)=><li key={step.label}><Button variant="line" onClick={()=>setTab(step.tab)}
+                className="min-h-11 h-auto w-full justify-start gap-2 whitespace-normal py-2 text-left">
+                <span aria-hidden="true">{i+1}.</span>{step.label}
+                {"count" in step && <span className="ml-auto font-mono">{step.count}</span>}
+              </Button></li>)}
+            </ol>
+          </section>
           {view.roomAwards!==null && <RoomOperationsPanel endpoint={base+"/operations"} adjudication={base+"/adjudication"}
             overview={{lang,manage:()=>setTab("operations")}}/>}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

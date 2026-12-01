@@ -58,6 +58,12 @@ Review the Maritime Blue hero, Ocean Teal controls, Warm Ivory activity showcase
 | Next product increment | Reviewed question bank and additional question formats, result exports and certificates. Extend existing solo practice with assignment and completion tracking. |
 | Later expansion | Institutional roles, organization administration, corporate training reports and advanced analytics. Assess demand and privacy requirements for AI-assisted authoring. Activate payment integrations only after provider and entitlement review. |
 
+## Local organizer and championship browser rehearsal
+
+A host created a championship through the ordinary creation form, registered four teams, created a room, assigned verified judge and room-host accounts, saved a question plan, generated a draw and released it. The closed-admission room championship was a separately provisioned disposable fixture. Its owner configured the subsequent preliminary match and final through the application. Assigned judges submitted scores and independent room hosts approved and closed both first-match rooms, both Swiss rooms and the knockout final. The owner overview displayed the official champion after final closure.
+
+A proposed deciding-point change went to adjudication. The owner upheld the original result and the room host rejected the proposal. Another correction preserved the winner and received independent approval. Local reconciliation returned 70 score entries (68 approved, one rejected, one superseded) and 141 ledger events (70 submissions, 69 approvals, one rejection, one supersession). Signed-out shared standings displayed the four preliminary totals of 31, 30, 16 and 15. Final-result display does not change the tournament's administrative archive status. These checks used loopback Chromium and disposable PostgreSQL.
+
 ## Release dependencies and scope decisions
 
 The December 1 owner overview now reads the room operations monitor for staff assignments, fixtures and pending reviews. Review the owner dashboard at /host/[id], assignment links at /staff and device controls at /account. The disposable local launcher uses ordinary authentication. Its account page therefore shows password recovery and logout. The device browser fixture exercises the staging controls with simulated responses, while the account service suite checks actual session retirement. A protected HTTPS session remains part of deployment acceptance.

@@ -45,7 +45,7 @@ export function CreateTournament({ template, templateName }: Props) {
       setSaving(false);
       return setError(result.error);
     }
-    router.push(`/host/${result.tournament.id}?tab=settings`);
+    router.push(`/host/${result.tournament.id}?tab=overview`);
   }
 
   if (!format) {
