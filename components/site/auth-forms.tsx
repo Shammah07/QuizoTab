@@ -30,7 +30,7 @@ export function LoginForm({ labels, next }: { labels: Labels; next: string }) {
           {state.unverifiedEmail && <ResendBox email={state.unverifiedEmail} labels={labels} />}
           <p className="mt-6 text-center text-sm text-muted">
             {l("Don't have an account?")}{" "}
-            <Link href="/register" className={linkClass}>
+            <Link href={{pathname:"/register",query:{next}}} className={linkClass}>
               {l("Register")}
             </Link>
           </p>
@@ -64,11 +64,12 @@ function ResendBox({ email, labels }: { email: string; labels: Labels }) {
   );
 }
 
-export function RegisterForm({ labels }: { labels: Labels }) {
+export function RegisterForm({ labels,next }: { labels: Labels; next:string }) {
   const l = reader(labels);
   return (
     <AuthForm
       action={registerAction}
+      hidden={{next}}
       submit={l("Register")}
       fields={[
         { name: "name", label: l("Name"), type: "text", autoComplete: "name", maxLength: 100 },
@@ -78,7 +79,7 @@ export function RegisterForm({ labels }: { labels: Labels }) {
       after={() => (
         <p className="mt-6 text-center text-sm text-muted">
           {l("Already have an account?")}{" "}
-          <Link href="/login" className={linkClass}>
+          <Link href={{pathname:"/login",query:{next}}} className={linkClass}>
             {l("Login")}
           </Link>
         </p>

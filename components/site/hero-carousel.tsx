@@ -33,7 +33,7 @@ export function HeroCarousel({ slides, label, pickerLabel }: { slides: HeroSlide
     <div
       aria-roledescription="carousel"
       aria-label={label}
-      className="max-w-[640px]"
+      className="min-w-0 max-w-[640px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -55,7 +55,7 @@ export function HeroCarousel({ slides, label, pickerLabel }: { slides: HeroSlide
               className={cn("col-start-1 row-start-1 transition-opacity duration-500", shown ? "opacity-100" : "pointer-events-none opacity-0")}
             >
               {slide.tag && <p className="mb-5 inline-block border-l-4 border-live bg-panel px-3 py-1.5 text-sm font-semibold text-white">{slide.tag}</p>}
-              <Title className="text-[clamp(36px,4.3vw,60px)] leading-[1] font-extrabold text-white">{slide.title}</Title>
+              <Title className="text-[clamp(34px,3.7vw,52px)] leading-[1.04] font-extrabold text-white [font-stretch:100%]">{slide.title}</Title>
               <p className="mt-6 mb-9 max-w-[52ch] text-lg leading-relaxed text-muted">{slide.text}</p>
               <div className="flex flex-wrap gap-3">
                 {slide.actions.map((action, n) => (
@@ -70,7 +70,7 @@ export function HeroCarousel({ slides, label, pickerLabel }: { slides: HeroSlide
       </div>
 
       {/* The slide picker, set like the strip along the bottom of a broadcast */}
-      <div role="group" aria-label={pickerLabel} className="mt-12 flex border-t border-line">
+      <div role="group" aria-label={pickerLabel} className="mt-10 flex flex-wrap border-t border-line">
         {slides.map((slide, i) => (
           <button
             key={slide.id}

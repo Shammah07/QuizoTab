@@ -46,7 +46,7 @@ export function SiteFooter({ t }: { t: Translate }) {
   ];
 
   return (
-    <footer className="border-t border-line bg-studio-deep pt-16 pb-7">
+    <footer className="product-footer border-t border-line pt-16 pb-7">
       <div className="mx-auto grid max-w-page gap-12 px-6 md:grid-cols-[1.2fr_2fr]">
         <div className="flex flex-col gap-5">
           <Logo />

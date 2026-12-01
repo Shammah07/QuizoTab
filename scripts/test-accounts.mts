@@ -1,6 +1,7 @@
 // Checks the account rules (register, confirm, log in, reset) against a throwaway Postgres that runs
 // inside this script, with the real migrations applied. Run with: npm test
 import assert from "node:assert/strict";
+import {returnPath} from "../lib/auth/return-path";
 import { createRequire } from "node:module";
 import { randomBytes } from "node:crypto";
 import { mock } from "node:test";
@@ -19,6 +20,11 @@ import { checkLogin, confirmEmail, createAuthToken, findTokenUser, newResetToken
 import * as schema from "@/lib/db/schema";
 import { pointsFor, cleanQuestions, scaleToRound } from "@/lib/quiz/rules";
 import { recordAttempt, tooManyAttempts, visitorIp } from "@/lib/rate-limit";
+
+assert.equal(returnPath("/quiz/new?lang=sw"),"/quiz/new?lang=sw");
+for (const external of ["https://example.org", "//example.org", "/before/..//example.org", "/\\\\example.org", "/\t/example.org"]) {
+  assert.equal(returnPath(external),"/");
+}
 
 const db = drizzle(new PGlite(), { schema });
 await migrate(db, { migrationsFolder: "./drizzle" });

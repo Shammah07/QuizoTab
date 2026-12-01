@@ -1,4 +1,5 @@
 import { LockKeyhole } from "lucide-react";
+import { audiences } from "@/components/site/product-navigation";
 import type { Metadata } from "next";
 import { HeroCarousel, type HeroSlide } from "@/components/site/hero-carousel";
 import { SampleBoard } from "@/components/site/sample-board";
@@ -28,13 +29,13 @@ export default async function HomePage() {
     {
       id: "hero-about",
       tab: "QuizoTab",
-      title: t("Quiz tournaments and live quizzes the whole room can follow"),
+      title: t("Make knowledge competitive. Make engagement meaningful."),
       text: t(
-        "QuizoTab is where schools, universities, companies and communities run their quiz events. Host a full tournament with judges and live standings, or put a quiz on the big screen and let everyone play on their phones.",
+        "Host a live quiz, bring teams together for a tournament, or invite an audience to follow the official standings.",
       ),
       actions: [
-        { href: "/host", label: t("Host a tournament") },
-        { href: "/quiz/explore", label: t("Play a quiz") },
+        { href: "/quiz", label: t("Host a live quiz") },
+        { href: "/play", label: t("Join with a PIN") },
       ],
     },
     {
@@ -136,7 +137,7 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <SiteHeader lang={lang} t={t} session={session} />
 
-      <main id="top" className="flex-1">
+      <main id="top" className="daylight product-home flex-1">
         {/* The hero is the product: the words on the left, the live board on the right */}
         <section className="border-b border-line px-(--edge) pt-14 pb-16 lg:pt-20 lg:pb-24">
           <div className="mx-auto grid max-w-page items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
@@ -158,7 +159,26 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section id="uses" className="scroll-mt-8 pt-24">
+        <section id="getting-started" className="activity-start mx-auto max-w-page px-6 py-12">
+          <h2 className="mb-5 text-2xl font-bold">{t("Choose your activity")}</h2>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[[ "/quiz/new","Create a quiz"],["/play","Join with a PIN"],["/host/t","Follow a tournament"]].map(([href,label])=>
+              <ButtonLink key={href} href={href} variant="line">{t(label)}</ButtonLink>)}
+          </div>
+        </section>
+        <section className="border-y border-line bg-panel px-6 py-16">
+          <div className="mx-auto max-w-page"><h2 className={sectionTitle}>{t("Who is playing?")}</h2>
+            <div className="mt-9 grid gap-10 md:grid-cols-2">
+              {([{name:"Learning Institutions",items:audiences.slice(0,5)},{name:"For Business",items:audiences.slice(5)}]).map(({name,items})=>
+                <div key={name}><h3 className="mb-4 text-xl font-bold text-live">{t(name)}</h3>
+                  <dl>{items.map(item=><div id={item.id} key={item.id} className="border-t border-line py-4">
+                    <dt className="font-bold">{t(item.title)}</dt><dd className="mt-1 text-muted">{t(item.body)}</dd>
+                  </div>)}</dl>
+                </div>)}
+            </div>
+          </div>
+        </section>
+        <section id="uses" className="scroll-mt-8 py-16">
           <div className="mx-auto max-w-page px-6">
             <h2 className={sectionTitle}>{t("What QuizoTab can do for you")}</h2>
             <p className={sectionText}>{t("The same scoreboard works for any crowd. Pick the kind of event you run.")}</p>
@@ -215,6 +235,12 @@ export default async function HomePage() {
           </div>
         </section>
 
+        <section id="faq" className="mx-auto max-w-page px-6 pb-16">
+          <h2 className={sectionTitle}>{t("Frequently asked questions")}</h2>
+          <div className="mt-7">{[["How do I join a live quiz?","Open Join on your phone and enter the game PIN from your host."],["Can I follow a tournament without an account?","Open a shared tournament link or enter the guest code in the spectator directory. The organizer controls sharing."],["Which scores appear in official standings?","Approved scores count toward official standings. Scores awaiting review stay in the staff workspace."]].map(([q,answer])=>
+            <details key={q} className="border-t border-line py-3"><summary className="cursor-pointer py-2 font-semibold">{t(q)}</summary>
+              <p className="max-w-prose py-2 text-muted">{t(answer)}</p></details>)}</div>
+        </section>
         <section id="contact" className="scroll-mt-8 border-t border-line">
           <div className="mx-auto grid max-w-page md:grid-cols-2">
             <div className="px-6 py-20 md:py-28 md:pr-14">

@@ -15,11 +15,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.title, template: "%s | QuizoTab" },
   description: site.description,
-  openGraph: { type: "website", siteName: site.name, title: "QuizoTab | Host live quiz tournaments", description: site.description },
+  openGraph: { type: "website", siteName: site.name, title: site.title, description: site.description },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#15171C",
+  themeColor: "#102347",
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

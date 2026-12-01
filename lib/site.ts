@@ -19,7 +19,7 @@ export const contact = {
 
 export const site = {
   name: "QuizoTab",
-  title: "QuizoTab | Host live quiz tournaments with real-time standings",
+  title: "QuizoTab | Live quizzes and professional tournaments",
   description:
     "Schools, universities, companies and communities run quiz tournaments and live quizzes on QuizoTab. Judges score from their phones, organisers approve every result, and players join live quizzes free with a PIN.",
   url: process.env.APP_URL ?? "http://localhost:3000",

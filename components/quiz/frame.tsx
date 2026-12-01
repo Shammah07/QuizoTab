@@ -7,7 +7,7 @@ import { FrameLinks } from "./frame-links";
 // logo, a few links back out, and one column of content
 export function QuizFrame({ links, children, width = "max-w-[920px]" }: { links: Array<{ href: string; label: string }>; children: ReactNode; width?: string }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="daylight flex min-h-dvh flex-col bg-studio">
       <header className="border-b border-line px-(--edge)">
         <div className="mx-auto flex min-h-16 max-w-page flex-wrap items-center justify-between gap-x-4 py-2">
           <Logo />

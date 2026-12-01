@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { returnPath } from "@/lib/auth/return-path";
 import { checkLogin, newResetToken, newVerificationToken, normalizeEmail, registerUser, resetPassword } from "@/lib/auth/accounts";
 import { createSession, destroySession } from "@/lib/auth/session";
 import { db,transactionDb } from "@/lib/db";
@@ -22,10 +23,6 @@ export type FormState = {
 
 const text = (form: FormData, name: string) => String(form.get(name) ?? "");
 
-// Only addresses on this site, so a login link can't be used to bounce people to another website
-function safeNext(next: string) {
-  return next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/";
-}
 
 export async function registerAction(_: FormState, form: FormData): Promise<FormState> {
   const { t } = await getTranslator();
@@ -42,7 +39,7 @@ export async function registerAction(_: FormState, form: FormData): Promise<Form
 
   // The account is ready to use at once: no confirmation email, straight in
   await createSession({ userId: result.user.id, name: result.user.name, role: result.user.role });
-  redirect("/");
+  redirect(returnPath(text(form,"next")));
 }
 
 export async function loginAction(_: FormState, form: FormData): Promise<FormState> {
@@ -66,7 +63,7 @@ export async function loginAction(_: FormState, form: FormData): Promise<FormSta
   }
 
   await createSession({ userId: result.user.id, name: result.user.name, role: result.user.role });
-  redirect(safeNext(text(form, "next")));
+  redirect(returnPath(text(form, "next")));
 }
 
 export async function resendAction(_: FormState, form: FormData): Promise<FormState> {

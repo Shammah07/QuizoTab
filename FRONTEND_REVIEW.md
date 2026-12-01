@@ -35,6 +35,19 @@ The optional scripts/test-visual-review.mjs runs against this loopback server wi
 | Responsive layout, accessibility, loading, empty states and errors | Partial | Public entry surfaces at 360, 390, 768, 1024 and 1440 pixels, focus styles and field-associated errors. Remaining review includes staff and owner overflow, keyboard/dialog focus, contrast, screen readers, Android devices and network recovery. |
 | Protected staging, commercial use and real-event capacity | Blocked | Separate operator checkpoints govern installation and deployment. Hobby permits bounded functional review; recovery, capacity and production rollout are separate gates. |
 
+## Public product navigation review, December 1
+
+Wayground gives educators and administrators different onboarding paths. Its school offering connects classroom participation to accommodations and district reporting. Its business material organizes similar quiz mechanics around onboarding, training and team engagement. QuizoTab uses audience-specific explanations and keeps hosting, joining by PIN and following official standings as separate entry points. The tournament walkthrough stays under Tournaments. [Homepage](https://wayground.com/) · [Schools and districts](https://wayground.com/home/schools-and-districts) · [Product overview](https://help.wayground.com/support/solutions/articles/158000403991-what-is-wayground-) · [Business overview](https://help.wayground.com/support/solutions/articles/158000404044-what-is-wayground-for-business-)
+
+| Classification | QuizoTab capability and release treatment |
+|---|---|
+| Already implemented | Live PIN play, authored quizzes, public solo practice, tournament formats, assigned room staff, approved standings and revocable sharing. Menus link to the current routes and the six-stage guide. |
+| Requires frontend integration | Complete the browser journey through fixture release, correction, adjudication and later-round progression using the existing services. Obtain field accessibility evidence. |
+| Requires backend work | The blueprint's reviewed question bank, institutional roles, report exports and certificates need storage, authorization and review workflows before public release. |
+| Future product expansion | District rostering, LMS integration, automated authoring, differentiated accommodations and cross-organization learning analytics require separate product decisions. |
+
+The local visual review covers both languages and uses a disposable database. The daylight theme applies to the public homepage, authentication and management frames. Scoreboard and player displays retain their presentation palette. Review the homepage at /, tournament instructions at /#steps, audience sections at /#schools and /#training, and help at /#faq.
+
 ## Release dependencies and scope decisions
 
 The December 1 owner overview now reads the room operations monitor for staff assignments, fixtures and pending reviews. Review the owner dashboard at /host/[id], assignment links at /staff and device controls at /account. The disposable local launcher uses ordinary authentication. Its account page therefore shows password recovery and logout. The device browser fixture exercises the staging controls with simulated responses, while the account service suite checks actual session retirement. A protected HTTPS session remains part of deployment acceptance.

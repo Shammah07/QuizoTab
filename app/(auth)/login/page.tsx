@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { returnPath } from "@/lib/auth/return-path";
 import { LoginForm } from "@/components/site/auth-forms";
 import { LOGIN_LABELS } from "@/components/site/auth-labels";
 import { Alert } from "@/components/ui/alert";
@@ -33,7 +34,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           {t(shown[1])}
         </Alert>
       )}
-      <LoginForm labels={labelsFor(t, LOGIN_LABELS)} next={typeof next === "string" ? next : "/"} />
+      <LoginForm labels={labelsFor(t, LOGIN_LABELS)} next={returnPath(next)} />
     </>
   );
 }
