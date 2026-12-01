@@ -29,7 +29,7 @@ export function ProductMenu({menus,label,toggle}: {menus:Category[];label:string
     </button>
     <div id="product-categories" className="product-categories" data-expanded={expanded}>
       {menus.map((menu,i)=><div key={menu.title} onPointerEnter={event=>{
-        if(event.pointerType==="mouse" && window.matchMedia("(min-width: 1280px)").matches)
+        if(event.pointerType==="mouse" && window.matchMedia("(min-width: 800px)").matches)
           hoverTimer.current=setTimeout(()=>setActive(i),180);
       }} onPointerLeave={()=>clearTimeout(hoverTimer.current)}>
         <button id={"product-trigger-"+i} className="category-trigger" type="button" aria-expanded={active===i} aria-controls={"product-panel-"+i}
@@ -37,7 +37,7 @@ export function ProductMenu({menus,label,toggle}: {menus:Category[];label:string
           onKeyDown={event=>{if(event.key==="ArrowDown"){event.preventDefault();setActive(i);requestAnimationFrame(()=>nav.current?.querySelector<HTMLAnchorElement>("#product-panel-"+i+" a")?.focus())}}}>
           {menu.title}<ChevronDown size={14} aria-hidden="true"/>
         </button>
-        <div id={"product-panel-"+i} className={menu.groups.length>1?"product-panel mega":"product-panel"} hidden={active!==i}>
+        <div id={"product-panel-"+i} className={menu.groups.length>1?"product-panel mega":menu.groups[0].links.length>=5?"product-panel wide-menu":"product-panel"} hidden={active!==i}>
           {menu.groups.map(group=><div key={group.heading}>{group.heading && <h2>{group.heading}</h2>}
             {group.links.map(link=><Link key={link.href} href={link.href} onClick={close}>{link.label}
               {link.description && <small>{link.description}</small>}</Link>)}</div>)}

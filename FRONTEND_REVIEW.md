@@ -48,6 +48,16 @@ Wayground gives educators and administrators different onboarding paths. Its sch
 
 The local visual review covers both languages and uses a disposable database. The daylight theme applies to the public homepage, authentication and management frames. Scoreboard and player displays retain their presentation palette. Review the homepage at /, tournament instructions at /#steps, audience sections at /#schools and /#training, and help at /#faq.
 
+## Ocean & Sand review and product backlog
+
+Review the Maritime Blue hero, Ocean Teal controls, Warm Ivory activity showcase and textured Apricot Mist login on the disposable localhost launcher. The two-row navigation keeps product categories visible on compact laptops. Slide selection and rotation are independent of the manual sample workflow. The public visual treatment awaits operator approval.
+
+| Priority | Scope and prerequisite |
+|---|---|
+| Before event release | Prove tournament setup, full room scoring, Swiss and knockout advancement, final adjudication and venue accessibility. Maintain the separate protected HTTPS and provider recovery gates. |
+| Next product increment | Reviewed question bank and additional question formats, result exports and certificates. Extend existing solo practice with assignment and completion tracking. |
+| Later expansion | Institutional roles, organization administration, corporate training reports and advanced analytics. Assess demand and privacy requirements for AI-assisted authoring. Activate payment integrations only after provider and entitlement review. |
+
 ## Release dependencies and scope decisions
 
 The December 1 owner overview now reads the room operations monitor for staff assignments, fixtures and pending reviews. Review the owner dashboard at /host/[id], assignment links at /staff and device controls at /account. The disposable local launcher uses ordinary authentication. Its account page therefore shows password recovery and logout. The device browser fixture exercises the staging controls with simulated responses, while the account service suite checks actual session retirement. A protected HTTPS session remains part of deployment acceptance.

@@ -15,29 +15,38 @@ export type HeroSlide = {
   actions: Array<{ href: string; label: string }>;
 };
 
-const SLIDE_MS = 8000;
+const SLIDE_MS = 3000;
 
 // The three hero slides. They change by themselves every few seconds; the timer stops while the
 // visitor hovers or tabs into the hero, and for anyone who asked their device for less motion.
-export function HeroCarousel({ slides, label, pickerLabel }: { slides: HeroSlide[]; label: string; pickerLabel: string }) {
+export function HeroCarousel({ slides, label, pickerLabel, pauseLabel, resumeLabel }: { pauseLabel:string; resumeLabel:string; slides: HeroSlide[]; label: string; pickerLabel: string }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [hovered,setHovered]=useState(false);
+  const [focused,setFocused]=useState(false);
+  const [reduced,setReduced]=useState(true);
+  useEffect(()=>{
+    const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update=()=>setReduced(preference.matches);
+    update();preference.addEventListener("change",update);
+    return ()=>preference.removeEventListener("change",update);
+  },[]);
 
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (paused || reduced || hovered || focused) return;
     const timer = window.setTimeout(() => setActive((i) => (i + 1) % slides.length), SLIDE_MS);
     return () => window.clearTimeout(timer);
-  }, [active, paused, slides.length]);
+  }, [active, paused, reduced, hovered, focused, slides.length]);
 
   return (
     <div
       aria-roledescription="carousel"
       aria-label={label}
       className="min-w-0 max-w-[640px]"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={event => setFocused(event.currentTarget.contains(event.relatedTarget))}
     >
       {/* Slides share one grid cell, so the hero is as tall as the longest slide and never jumps */}
       <div className="grid">
@@ -87,6 +96,9 @@ export function HeroCarousel({ slides, label, pickerLabel }: { slides: HeroSlide
             <span aria-hidden="true" className={cn("absolute inset-x-0 -top-px h-[3px] transition-colors", i === active ? "bg-live" : "bg-transparent")} />
           </button>
         ))}
+        {!reduced && <button type="button" className="min-h-11 px-3 underline" onClick={()=>setPaused(!paused)}>
+          {paused?resumeLabel:pauseLabel}
+        </button>}
       </div>
     </div>
   );

@@ -15,19 +15,20 @@ try {
   if(screenshots)mkdirSync(screenshots,{recursive:true});
   async function capture(name){if(screenshots)await page.screenshot({path:join(screenshots,name+".png")})}
   await page.emulateMedia({reducedMotion:"reduce"});
-  for(const width of [360,390,768,1024,1440]) {
+  for(const width of [360,390,768,900,1024,1280,1440]) {
     await page.setViewportSize({width,height:844});
     await page.goto(origin+"/?lang=en");
     await page.getByRole("heading",{level:1}).last().waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await capture("homepage-en-"+width);
     const nav=page.getByRole("navigation",{name:"Main navigation"});
-    if(width<1280)await nav.getByRole("button",{name:"Product navigation"}).click();
+    if(width<800)await nav.getByRole("button",{name:"Product navigation"}).click();
     for(const category of ["Host","Features","Tournaments","Learning Institutions","For Business","Resources"]){
       const trigger=nav.getByRole("button",{name:category,exact:true});
       await trigger.focus();await page.keyboard.press("ArrowDown");
       const panel=page.locator("#"+await trigger.getAttribute("aria-controls"));
       await panel.locator("a").first().waitFor();
+      assert.ok(await panel.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0 && r.right<=innerWidth+1}),category+" fits "+width);
       assert.equal(await trigger.getAttribute("aria-expanded"),"true");
       for(const href of await panel.locator("a").evaluateAll(links=>links.map(a=>a.getAttribute("href")))){
         if(href.startsWith("/#"))assert.equal(await page.locator(href.slice(1)).count(),1,href);

@@ -1,3 +1,4 @@
+import { ProductShowcase } from "@/components/site/product-showcase";
 import { LockKeyhole } from "lucide-react";
 import { audiences } from "@/components/site/product-navigation";
 import type { Metadata } from "next";
@@ -31,7 +32,7 @@ export default async function HomePage() {
       tab: "QuizoTab",
       title: t("Make knowledge competitive. Make engagement meaningful."),
       text: t(
-        "Host a live quiz, bring teams together for a tournament, or invite an audience to follow the official standings.",
+        "Create a quiz for your class, check understanding after a workshop, or run a multi-room competition with officials and shared standings.",
       ),
       actions: [
         { href: "/quiz", label: t("Host a live quiz") },
@@ -141,7 +142,7 @@ export default async function HomePage() {
         {/* The hero is the product: the words on the left, the live board on the right */}
         <section className="border-b border-line px-(--edge) pt-14 pb-16 lg:pt-20 lg:pb-24">
           <div className="mx-auto grid max-w-page items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
-            <HeroCarousel slides={slides} label={t("About QuizoTab")} pickerLabel={t("Choose a slide")} />
+            <HeroCarousel slides={slides} label={t("About QuizoTab")} pauseLabel={t("Pause rotation")} resumeLabel={t("Resume rotation")} pickerLabel={t("Choose a slide")} />
             <SampleBoard
               labels={{
                 live: t("Live"),
@@ -159,6 +160,14 @@ export default async function HomePage() {
           </div>
         </section>
 
+        <ProductShowcase label={t("See QuizoTab in action")} sample={t("Illustrative activity")}
+          scenes={[
+            {kind:"editor",label:t("Write a question"),title:t("Which ocean borders Tanzania?"),items:[t("Indian Ocean"),t("Atlantic Ocean")]},
+            {kind:"pin",label:t("Join the activity"),title:t("Game PIN"),items:["482 063",t("Illustrative PIN for this example only.")]},
+            {kind:"answer",label:t("Answer together"),title:t("Which ocean borders Tanzania?"),items:[t("Indian Ocean"),t("Atlantic Ocean")]},
+            {kind:"review",label:t("Review a score"),title:t("The judge submits 2 points for Team A. The room host checks the score."),items:[t("Submit score"),t("Approve score")]},
+            {kind:"standings",label:t("Follow the result"),title:t("Team A · 2 approved points"),items:[t("Only approved points reach the spectator standings.")]},
+          ]}/>
         <section id="getting-started" className="activity-start mx-auto max-w-page px-6 py-12">
           <h2 className="mb-5 text-2xl font-bold">{t("Choose your activity")}</h2>
           <div className="grid gap-3 sm:grid-cols-3">

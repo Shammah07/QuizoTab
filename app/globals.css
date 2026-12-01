@@ -205,17 +205,32 @@ textarea::placeholder {
 
 /* Reading and management surfaces share a daylight palette. The broadcast and
    player frames keep the higher-luminance scoreboard colors defined above. */
+:root {
+  --maritime:#24476b;
+  --ocean:#0f766e;
+  --ivory:#f5f1e8;
+  --apricot:#f7eddf;
+  --midnight:#142c46;
+  --porcelain:#fcfbf8;
+  --slate:#526477;
+  --soft-border:#dadfd9;
+}
+.surface-apricot-texture {
+  background-color:var(--apricot);
+  background-image:radial-gradient(circle,rgba(130,105,76,.19) .6px,transparent .8px);
+  background-size:7px 7px;
+}
 .daylight {
   color-scheme: light;
-  --color-studio: #f8fafc;
-  --color-studio-deep: #eff6ff;
-  --color-panel: #fff;
-  --color-panel-2: #eff6ff;
-  --color-text: #102347;
-  --color-muted: #475569;
-  --color-line: #d7e0ec;
-  --color-live: #2563eb;
-  --color-live-deep: #194cc1;
+  --color-studio: var(--porcelain);
+  --color-studio-deep: var(--ivory);
+  --color-panel: var(--porcelain);
+  --color-panel-2: var(--ivory);
+  --color-text: var(--midnight);
+  --color-muted: var(--slate);
+  --color-line: var(--soft-border);
+  --color-live: var(--maritime);
+  --color-live-deep: var(--ocean);
   --color-cyan: var(--color-live);
   --color-good: #15803d;
   --color-bad: #b91c1c;
@@ -227,11 +242,18 @@ textarea::placeholder {
 .daylight :is(.bg-live,.bg-bad,.bg-live-deep).text-white,
 .daylight .bg-live .text-white {color:white}
 .daylight > header {background:var(--color-panel)}
-.product-footer {background:#102347;--color-muted:#c3d1e7}
+.product-footer {background:var(--midnight);--color-live:var(--ocean);--color-muted:#c3d1e7}
 .product-home {background:var(--color-studio)}
 .product-home [id] {scroll-margin-top:6rem}
-.product-home > section:first-child {background:linear-gradient(110deg,var(--color-panel) 10%,var(--color-panel-2) 90%)}
+.product-home > section:first-child {background:linear-gradient(160deg,var(--maritime) 60%,var(--midnight))}
 .product-home > section:first-child .bg-panel {border-radius:.65rem;box-shadow:0 12px 36px #10234712}
+.product-home > section:first-child [aria-roledescription=carousel],.product-home #steps {
+  --color-text:var(--porcelain);--color-muted:#e1e9ea;--color-live:var(--ocean);
+  --color-panel:var(--maritime);--color-line:#95b1b8;color:var(--color-text);
+}
+.product-home #steps {background:var(--maritime)}
+.product-home #showcase {background:var(--ivory)}
+.product-home #showcase button[aria-pressed=true] {background:var(--ocean);color:white}
 .product-home .activity-start a {background:var(--color-panel);border-radius:.45rem}
 .product-header {position:sticky;top:0;z-index:40;background:var(--color-panel);border-bottom:1px solid var(--color-line)}
 .product-bar {display:flex;align-items:center;gap:1rem;max-width:96rem;margin:auto;padding:.7rem clamp(.75rem,2vw,2rem);position:relative}
@@ -248,7 +270,17 @@ textarea::placeholder {
 .product-panel a {display:block;padding:.65rem .7rem;min-height:44px;font-weight:650;border-radius:.35rem}
 .product-panel small {display:block;font-weight:400;color:var(--color-muted);margin-top:.15rem;line-height:1.45}
 .product-panel[hidden],.product-toggle {display:none}
-@media(max-width:1279px){
+@media(min-width:800px){
+  .product-categories > div:last-child .product-panel {right:1rem}
+  .product-panel.wide-menu {right:3%;width:min(32rem,90vw)}
+  .wide-menu > div {display:grid;grid-template-columns:repeat(2,1fr)}
+}
+@media(min-width:800px) and (max-width:1199px){
+  .product-bar {flex-wrap:wrap;gap:0 .5rem;padding-block:.25rem}
+  .product-nav {order:3;width:100%}
+  .product-categories {justify-content:space-between}
+}
+@media(max-width:799px){
   .product-bar {gap:.35rem}
   .product-toggle {display:flex}
   .product-categories {display:none;position:absolute;inset:100% 0 auto;max-height:calc(100dvh - 4rem);overflow:auto;background:var(--color-panel);border-bottom:1px solid var(--color-line);padding:.5rem 1rem}
