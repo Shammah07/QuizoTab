@@ -1,14 +1,16 @@
 "use client";
+import { ProductFilm } from "./product-film";
 import {useState} from "react";
 import {BookOpen, Radio, CircleCheck, ClipboardCheck, Trophy} from "lucide-react";
 
 const icons = {editor:BookOpen,pin:Radio,answer:CircleCheck,review:ClipboardCheck,standings:Trophy};
 type Scene = {kind:keyof typeof icons; label:string; title:string; items:string[]};
-export function ProductShowcase({scenes,label,sample}:{scenes:Scene[];label:string;sample:string}){
+export function ProductShowcase({scenes,label,sample,sw}:{sw:boolean;scenes:Scene[];label:string;sample:string}){
   const [index,setIndex]=useState(0);
   const scene=scenes[index],Icon=icons[scene.kind];
-  return <section id="showcase" className="border-y border-line px-6 py-14">
+  return <section id="showcase" className="px-6 py-14">
     <div className="mx-auto max-w-page"><h2 className="mb-7 text-3xl font-bold">{label}</h2>
+      <ProductFilm sw={sw} />
       <div className="grid gap-5 md:grid-cols-[1fr_2fr]">
         <div className="grid gap-1">{scenes.map((step,i)=><button type="button" key={step.label}
           aria-pressed={index===i} aria-controls="sample-scene" className="min-h-11 rounded border border-line px-4 text-left font-semibold"

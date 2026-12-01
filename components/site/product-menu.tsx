@@ -20,6 +20,7 @@ export function ProductMenu({menus,label,toggle}: {menus:Category[];label:string
     if(event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))close();
   }} onKeyDown={event=>{
     if(event.key==="Escape"){
+      clearTimeout(hoverTimer.current);
       if(active!==null){nav.current?.querySelector<HTMLButtonElement>("#product-trigger-"+active)?.focus();setActive(null)}
       else {close();mobileTrigger.current?.focus()}
     }
@@ -30,8 +31,12 @@ export function ProductMenu({menus,label,toggle}: {menus:Category[];label:string
     <div id="product-categories" className="product-categories" data-expanded={expanded}>
       {menus.map((menu,i)=><div key={menu.title} onPointerEnter={event=>{
         if(event.pointerType==="mouse" && window.matchMedia("(min-width: 800px)").matches)
-          hoverTimer.current=setTimeout(()=>setActive(i),180);
-      }} onPointerLeave={()=>clearTimeout(hoverTimer.current)}>
+          { clearTimeout(hoverTimer.current); hoverTimer.current=setTimeout(()=>setActive(i),100); }
+      }} onPointerLeave={event=>{
+        if(event.pointerType!=="mouse" || !window.matchMedia("(min-width: 800px)").matches)return;
+        clearTimeout(hoverTimer.current);
+        hoverTimer.current=setTimeout(()=>setActive(current=>current===i?null:current),200);
+      }}>
         <button id={"product-trigger-"+i} className="category-trigger" type="button" aria-expanded={active===i} aria-controls={"product-panel-"+i}
           onClick={()=>{clearTimeout(hoverTimer.current);setActive(active===i?null:i)}}
           onKeyDown={event=>{if(event.key==="ArrowDown"){event.preventDefault();setActive(i);requestAnimationFrame(()=>nav.current?.querySelector<HTMLAnchorElement>("#product-panel-"+i+" a")?.focus())}}}>

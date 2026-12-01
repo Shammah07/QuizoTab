@@ -65,7 +65,7 @@ export function SampleBoard({ labels }: { labels: BoardLabels }) {
   }, [round]);
 
   return (
-    <div className="border border-line bg-panel">
+    <div className="overflow-hidden rounded-xl border border-line bg-panel shadow-lg">
       {/* The strip along the top, like the caption bar on a live feed */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-panel-2 px-5 py-3 text-sm">
         <span className="wide inline-flex items-center gap-1.5 bg-live px-2 py-0.5 text-[12px] font-bold text-white">

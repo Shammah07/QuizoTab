@@ -38,6 +38,7 @@ type Phase = "judge" | "admin" | "room";
 
 export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
   const [phase, setPhase] = useState<Phase>("judge");
+  const [view, setView] = useState<Phase>("judge");
   const [round, setRound] = useState(1);
   const [scores, setScores] = useState({ kilimanjaro: 25, mwanza: 30 });
   const [submitted, setSubmitted] = useState<typeof scores | null>(null);
@@ -57,6 +58,7 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
   function submitScore() {
     setSubmitted(scores);
     setPhase("admin");
+    setView("admin");
   }
 
   function approveScore() {
@@ -67,6 +69,7 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
       "Mwanza Owls": (current["Mwanza Owls"] ?? 0) + submitted.mwanza,
     }));
     setPhase("room");
+    setView("room");
   }
 
   function nextRound() {
@@ -74,6 +77,7 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
     setScores({ kilimanjaro: 0, mwanza: 0 });
     setSubmitted(null);
     setPhase("judge");
+    setView("judge");
   }
 
   return (
@@ -87,21 +91,28 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
               key={step}
               aria-current={current ? "step" : undefined}
               className={cn(
-                "flex items-center gap-3 border px-4 py-3 text-sm font-semibold transition-colors",
-                current ? "border-live bg-live/10 text-white" : complete ? "border-good/40 bg-good/5 text-good" : "border-line bg-panel text-muted",
+                "border rounded-lg text-sm font-semibold transition-colors",
+                view === step ? "border-live bg-live/10 text-white" : complete ? "border-good/40 bg-good/5 text-good" : "border-line bg-panel text-muted",
               )}
             >
+              <button type="button" className="flex w-full items-center gap-3 px-4 py-3 text-left"
+                aria-pressed={view === step} aria-controls={"demo-view-"+step}
+                onClick={() => {
+                  setView(step);
+                  document.getElementById("demo-view-"+step)?.focus();
+                }}>
               <span className="grid size-7 shrink-0 place-items-center border border-current text-xs tabular-nums">
                 {complete ? <Check aria-hidden="true" className="size-4" /> : `0${index + 1}`}
               </span>
               {status[step]}
+              </button>
             </li>
           );
         })}
       </ol>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <section aria-label={labels.judge} className={cn("border bg-panel transition-colors", phase === "judge" ? "border-live" : "border-line")}>
+        <section id="demo-view-judge" tabIndex={-1} aria-label={labels.judge} className={cn("border bg-panel transition-colors", phase === "judge" ? "border-live" : "border-line")}>
           <div className="flex items-center gap-3 border-b border-line bg-panel-2 px-4 py-3">
             <Smartphone aria-hidden="true" className="size-5 text-live" />
             <div className="min-w-0">
@@ -148,7 +159,7 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
           </div>
         </section>
 
-        <section aria-label={labels.admin} aria-live="polite" className={cn("border bg-panel transition-colors", phase === "admin" ? "border-amber" : "border-line")}>
+        <section id="demo-view-admin" tabIndex={-1} aria-label={labels.admin} aria-live="polite" className={cn("border bg-panel transition-colors", phase === "admin" ? "border-amber" : "border-line")}>
           <div className="flex items-center gap-3 border-b border-line bg-panel-2 px-4 py-3">
             <ShieldCheck aria-hidden="true" className="size-5 text-amber" />
             <div className="min-w-0">
@@ -188,7 +199,7 @@ export function TournamentDemo({ labels }: { labels: TournamentDemoLabels }) {
           </div>
         </section>
 
-        <section aria-label={labels.room} aria-live="polite" className={cn("border bg-panel transition-colors", phase === "room" ? "border-good" : "border-line")}>
+        <section id="demo-view-room" tabIndex={-1} aria-label={labels.room} aria-live="polite" className={cn("border bg-panel transition-colors", phase === "room" ? "border-good" : "border-line")}>
           <div className="flex items-center gap-3 border-b border-line bg-panel-2 px-4 py-3">
             <Monitor aria-hidden="true" className="size-5 text-good" />
             <div className="min-w-0">

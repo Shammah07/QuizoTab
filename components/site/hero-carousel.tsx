@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
+import { Pause, Play } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export type HeroSlide = {
@@ -96,8 +97,8 @@ export function HeroCarousel({ slides, label, pickerLabel, pauseLabel, resumeLab
             <span aria-hidden="true" className={cn("absolute inset-x-0 -top-px h-[3px] transition-colors", i === active ? "bg-live" : "bg-transparent")} />
           </button>
         ))}
-        {!reduced && <button type="button" className="min-h-11 px-3 underline" onClick={()=>setPaused(!paused)}>
-          {paused?resumeLabel:pauseLabel}
+        {!reduced && <button type="button" aria-label={paused?resumeLabel:pauseLabel} title={paused?resumeLabel:pauseLabel} className="grid size-11 place-items-center rounded-full" onClick={()=>setPaused(!paused)}>
+          {paused?<Play size={16} aria-hidden="true"/>:<Pause size={16} aria-hidden="true"/>}
         </button>}
       </div>
     </div>

@@ -421,5 +421,10 @@
   "Choose your activity": "Chagua shughuli yako",
   "Follow a tournament": "Fuatilia mashindano",
   "Frequently asked questions": "Maswali ya kawaida",
-  "Who is playing?": "Nani anashiriki?"
+  "Who is playing?": "Nani anashiriki?",
+  "Assigned judges submit room scores. Assigned room hosts review them before they count.": "Waamuzi waliopangiwa vyumba huwasilisha alama. Wasimamizi wa vyumba huzihakiki kabla ya kuhesabiwa.",
+  "Submit a score as the judge, verify it as the room host, and watch the official standings update.": "Wasilisha alama kama mwamuzi, zihakiki kama msimamizi wa chumba, kisha uone msimamo rasmi ukisasishwa.",
+  "Judge submission": "Uwasilishaji wa mwamuzi",
+  "Room-host verification": "Uhakiki wa msimamizi wa chumba",
+  "Official results": "Matokeo rasmi"
 }

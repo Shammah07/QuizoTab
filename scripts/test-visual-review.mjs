@@ -59,6 +59,21 @@ try {
     await capture("institutions-sw-"+width);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto(origin+"/?lang=en");
+  const trigger=page.locator("#product-trigger-1"), panel=page.locator("#product-panel-1");
+  await trigger.hover();await panel.waitFor();
+  await panel.locator("a").first().hover();await page.waitForTimeout(250);
+  assert.equal(await trigger.getAttribute("aria-expanded"),"true");
+  await page.mouse.move(5,850);await panel.waitFor({state:"hidden"});
+  const film=page.locator("#showcase video");await film.scrollIntoViewIfNeeded();
+  assert.equal(await film.evaluate(v=>v.paused),true);
+  await film.evaluate(v=>v.play());await page.waitForFunction(()=>document.querySelector("video").currentTime>0.1);
+  await film.evaluate(v=>v.pause());
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  const pause=page.getByRole("button",{name:"Pause rotation"});
+  assert.equal((await pause.textContent()).trim(),"");
+  await pause.click();await page.getByRole("button",{name:"Resume rotation"}).click();
   for(const path of ["/quiz","/quiz/new","/host","/host/new"]){
     await page.goto(origin+path);await page.waitForURL("**/login?**");
     assert.equal(await page.locator("input[name=next]").inputValue(),path);

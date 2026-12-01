@@ -114,7 +114,7 @@ export default async function HomePage() {
 
   const promises = [
     t("Passwords are stored as one-way hashes, never as readable text."),
-    t("Only you and the judges you add can change your tournament's scores."),
+    t("Assigned judges submit room scores. Assigned room hosts review them before they count."),
     t("Audience pages show the draw and scores. Emails and passwords never appear there."),
   ];
 
@@ -160,7 +160,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <ProductShowcase label={t("See QuizoTab in action")} sample={t("Illustrative activity")}
+        <ProductShowcase sw={lang==="sw"} label={t("See QuizoTab in action")} sample={t("Illustrative activity")}
           scenes={[
             {kind:"editor",label:t("Write a question"),title:t("Which ocean borders Tanzania?"),items:[t("Indian Ocean"),t("Atlantic Ocean")]},
             {kind:"pin",label:t("Join the activity"),title:t("Game PIN"),items:["482 063",t("Illustrative PIN for this example only.")]},
@@ -199,13 +199,13 @@ export default async function HomePage() {
           <div className="mx-auto max-w-page px-6">
             <h2 className={sectionTitle}>{t("One tournament, three screens")}</h2>
             <p className={sectionText}>
-              {t("Every score travels the same path, from the judge's phone to the admin console to the big screen. Watch it happen below, or take over and try it yourself.")}
+              {t("Submit a score as the judge, verify it as the room host, and watch the official standings update.")}
             </p>
             <TournamentDemo
               labels={{
-                judge: t("The judge scores"),
-                admin: t("The admin approves"),
-                room: t("The room sees it"),
+                judge: t("Judge submission"),
+                admin: t("Room-host verification"),
+                room: t("Official results"),
                 demoSteps: t("Demo steps"),
                 roomTitle: t("Lake Zone Schools Quiz"),
                 lowerKilimanjaro: t("Lower Kilimanjaro High's score"),
@@ -244,7 +244,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section id="faq" className="mx-auto max-w-page px-6 pb-16">
+        <section id="faq" className="mx-auto max-w-page px-6 py-16 lg:py-24">
           <h2 className={sectionTitle}>{t("Frequently asked questions")}</h2>
           <div className="mt-7">{[["How do I join a live quiz?","Open Join on your phone and enter the game PIN from your host."],["Can I follow a tournament without an account?","Open a shared tournament link or enter the guest code in the spectator directory. The organizer controls sharing."],["Which scores appear in official standings?","Approved scores count toward official standings. Scores awaiting review stay in the staff workspace."]].map(([q,answer])=>
             <details key={q} className="border-t border-line py-3"><summary className="cursor-pointer py-2 font-semibold">{t(q)}</summary>
