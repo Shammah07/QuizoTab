@@ -3,10 +3,9 @@ import {z} from "zod";
 import {readPins} from "./pilot-target";
 
 // Add only a separately reviewed control-plane identity and fixture digest.
-// No real staging project or fixture has been approved yet.
-export const approvedStagingFixtures: readonly string[] = [];
+export const approvedStagingFixtures: readonly string[] = ["eb90fc9f91059c9f8c776ccf6160ebaacecec135187c9fef401c4919698369bc"];
 // Dedicated Hobby projects use protected Preview for functional checks only.
-export const hobbyStagingProjects: readonly string[] = [];
+export const hobbyStagingProjects: readonly string[] = ["prj_65MFITy3HW4ceNJKCDSPiMIB3KrZ"];
 
 const approval = z.strictObject({
   purpose:z.literal("synthetic-staging-acceptance"), pins:z.unknown(),
