@@ -255,7 +255,6 @@ textarea::placeholder {
 }
 .product-home #steps {background:var(--maritime)}
 .product-home #showcase {background:var(--ivory)}
-.product-home #showcase button[aria-pressed=true] {background:var(--ocean);color:white}
 .product-home .activity-start a {background:var(--color-panel);border-radius:.45rem}
 .product-header {position:sticky;top:0;z-index:40;background:var(--color-panel);border-bottom:1px solid var(--color-line)}
 .product-bar {display:flex;align-items:center;gap:1rem;max-width:96rem;margin:auto;padding:.7rem clamp(.75rem,2vw,2rem);position:relative}

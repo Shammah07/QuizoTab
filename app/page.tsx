@@ -1,4 +1,4 @@
-import { ProductShowcase } from "@/components/site/product-showcase";
+import { ProductFilm } from "@/components/site/product-film";
 import { LockKeyhole } from "lucide-react";
 import { audiences } from "@/components/site/product-navigation";
 import type { Metadata } from "next";
@@ -160,14 +160,12 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <ProductShowcase sw={lang==="sw"} label={t("See QuizoTab in action")} sample={t("Illustrative activity")}
-          scenes={[
-            {kind:"editor",label:t("Write a question"),title:t("Which ocean borders Tanzania?"),items:[t("Indian Ocean"),t("Atlantic Ocean")]},
-            {kind:"pin",label:t("Join the activity"),title:t("Game PIN"),items:["482 063",t("Illustrative PIN for this example only.")]},
-            {kind:"answer",label:t("Answer together"),title:t("Which ocean borders Tanzania?"),items:[t("Indian Ocean"),t("Atlantic Ocean")]},
-            {kind:"review",label:t("Review a score"),title:t("The judge submits 2 points for Team A. The room host checks the score."),items:[t("Submit score"),t("Approve score")]},
-            {kind:"standings",label:t("Follow the result"),title:t("Team A · 2 approved points"),items:[t("Only approved points reach the spectator standings.")]},
-          ]}/>
+        <section id="showcase" className="px-6 py-14">
+          <div className="mx-auto max-w-page">
+            <h2 className="mb-7 text-3xl font-bold">{t("See QuizoTab in action")}</h2>
+            <ProductFilm sw={lang === "sw"} />
+          </div>
+        </section>
         <section id="getting-started" className="activity-start mx-auto max-w-page px-6 py-12">
           <h2 className="mb-5 text-2xl font-bold">{t("Choose your activity")}</h2>
           <div className="grid gap-3 sm:grid-cols-3">

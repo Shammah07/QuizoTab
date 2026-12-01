@@ -66,9 +66,16 @@ try {
   await panel.locator("a").first().hover();await page.waitForTimeout(250);
   assert.equal(await trigger.getAttribute("aria-expanded"),"true");
   await page.mouse.move(5,850);await panel.waitFor({state:"hidden"});
+  assert.equal(await page.locator("#sample-scene").count(),0);
   const film=page.locator("#showcase video");await film.scrollIntoViewIfNeeded();
   assert.equal(await film.evaluate(v=>v.paused),true);
   await film.evaluate(v=>v.play());await page.waitForFunction(()=>document.querySelector("video").currentTime>0.1);
+  assert.equal(await film.evaluate(v=>v.videoWidth),2560);
+  await film.evaluate(v=>v.pause());
+  await film.evaluate(v=>{v.currentTime=60});
+  await page.waitForFunction(()=>!document.querySelector("video").seeking);
+  await film.evaluate(v=>v.play());
+  await page.waitForFunction(()=>document.querySelector("video").currentTime>60.1);
   await film.evaluate(v=>v.pause());
   await page.emulateMedia({reducedMotion:"no-preference"});
   const pause=page.getByRole("button",{name:"Pause rotation"});
