@@ -1,3 +1,4 @@
+import { getLang } from "@/lib/i18n";
 import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/api";
 import { transactionDb } from "@/lib/db";
@@ -12,6 +13,6 @@ export async function SpectatorPage({ accessKey, section, room }: { accessKey: s
     throw error;
   });
   return <HostFrame links={[{ href: "/host/t", label: "Tournament directory" }]}>
-    <Spectator key={JSON.stringify([accessKey,section,room])} {...{ initial, accessKey, section, room }} />
+    <Spectator lang={await getLang()} key={JSON.stringify([accessKey,section,room])} {...{ initial, accessKey, section, room }} />
   </HostFrame>;
 }

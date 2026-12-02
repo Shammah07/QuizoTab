@@ -28,9 +28,9 @@ const POINTS: Array<[number, string]> = [
 const blank = (): Draft => ({ text: "", answers: ["", "", "", ""], correct: 0, time: 20, points: 1, media: null });
 
 const fieldClass = "w-full border border-line bg-white/5 px-3 text-base text-text focus:border-live focus:outline-none";
-const iconButton = "grid size-9 cursor-pointer place-items-center text-muted transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30";
+const iconButton = "grid size-11 cursor-pointer place-items-center text-muted transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30";
 
-export function QuizEditor({ quizId: initialId }: { quizId: number | null }) {
+export function QuizEditor({ quizId: initialId, sw=false }: { sw?:boolean; quizId: number | null }) {
   const router = useRouter();
   const [quizId, setQuizId] = useState(initialId);
   const [title, setTitle] = useState("");
@@ -150,7 +150,7 @@ export function QuizEditor({ quizId: initialId }: { quizId: number | null }) {
   return (
     <div className="pb-24">
       <label htmlFor="quizTitle" className="text-sm font-medium text-muted">
-        Quiz title
+        {sw?"Jina la chemsha bongo":"Quiz title"}
       </label>
       <input
         id="quizTitle"
@@ -241,11 +241,12 @@ export function QuizEditor({ quizId: initialId }: { quizId: number | null }) {
         </label>
       </div>
 
+      {questions.length>1 && <label className="mt-6 block max-w-lg text-sm font-bold">{sw?"Nenda kwenye swali":"Jump to question"}<select value="" className={cn(fieldClass,"mt-2 h-12")} onChange={e=>document.getElementById("quiz-question-"+e.target.value)?.focus()}><option value="" disabled>{sw?"Chagua swali":"Choose a question"}</option>{questions.map((q,i)=><option key={i} value={i}>{i+1}. {q.text || (sw?"Swali jipya":"Untitled question")}</option>)}</select></label>}
       <div className="mt-8 flex flex-col gap-6">
         {questions.map((q, i) => (
-          <section key={i} data-question className="border border-line bg-panel">
+          <section key={i} data-question className="rounded-xl border border-line bg-panel">
             <div className="flex items-center gap-1 border-b border-line px-4 py-2">
-              <strong className="mr-auto font-semibold text-white">Question {i + 1}</strong>
+              <strong className="mr-auto font-semibold text-white">{sw?"Swali":"Question"} {i + 1}</strong>
               <button type="button" className={iconButton} onClick={() => act(i, "up")} disabled={i === 0} aria-label={`Move question ${i + 1} up`}>
                 <ArrowUp className="size-4" aria-hidden="true" />
               </button>
@@ -265,8 +266,9 @@ export function QuizEditor({ quizId: initialId }: { quizId: number | null }) {
                 value={q.text}
                 maxLength={300}
                 rows={2}
+                id={"quiz-question-"+i}
+                aria-label={(sw?"Swali ":"Question ")+(i+1)}
                 placeholder="Type the question"
-                aria-label={`Question ${i + 1}`}
                 onChange={(e) => edit(i, { text: e.target.value })}
                 className={cn(fieldClass, "min-h-[72px] resize-y py-3 text-lg font-medium")}
               />
@@ -333,10 +335,10 @@ export function QuizEditor({ quizId: initialId }: { quizId: number | null }) {
             {status}
           </span>
           <Button variant="line" size="sm" className="h-11 px-5" onClick={addQuestion}>
-            Add question
+            {sw?"Ongeza swali":"Add question"}
           </Button>
           <Button size="sm" className="h-11 px-6" onClick={save} disabled={saving}>
-            Save quiz
+            {sw?"Hifadhi chemsha bongo":"Save quiz"}
           </Button>
         </div>
       </div>

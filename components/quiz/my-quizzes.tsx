@@ -13,9 +13,11 @@ type Tournament = { id: string; name: string; rounds: Array<{ id: string; label:
 const fieldClass = "h-12 w-full border border-line bg-white/5 px-3 text-base text-text focus:border-live focus:outline-none";
 
 // The list of the host's quizzes, and the "Host live" dialog that starts a game (was the list half of quiz/builder.js)
-export function MyQuizzes({ joinLabel }: { joinLabel: string }) {
+export function MyQuizzes({ joinLabel,sw=false }: {sw?:boolean; joinLabel: string }) {
   const router = useRouter();
   const [quizzes, setQuizzes] = useState<Quiz[] | null>(null);
+  const [search,setSearch] = useState("");
+  const [tournamentError,setTournamentError] = useState("");
   const [error, setError] = useState("");
 
   // The launch dialog
@@ -30,6 +32,7 @@ export function MyQuizzes({ joinLabel }: { joinLabel: string }) {
   async function load() {
     const result = await api<{ quizzes: Quiz[] }>("/api/quizzes");
     if (!result.ok) return setError(result.error);
+    setError("");
     setQuizzes(result.quizzes);
   }
 
@@ -54,8 +57,10 @@ export function MyQuizzes({ joinLabel }: { joinLabel: string }) {
   async function chooseMode(next: "solo" | "tournament") {
     setMode(next);
     if (next !== "tournament" || tournaments) return;
+    setTournamentError("");
     const result = await api<{ tournaments: Tournament[] }>("/api/host/tournaments");
-    const list = result.ok ? result.tournaments : [];
+    if (!result.ok) return setTournamentError(result.error);
+    const list = result.tournaments;
     setTournaments(list);
     setTournamentId(list[0]?.id ?? "");
     setRoundId(list[0]?.rounds[0]?.id ?? "");
@@ -82,13 +87,17 @@ export function MyQuizzes({ joinLabel }: { joinLabel: string }) {
     setOpening(false);
   }
 
+  const visibleQuizzes=quizzes?.filter(q=>q.title.toLowerCase().includes(search.trim().toLowerCase()));
   const rounds = tournaments?.find((t) => t.id === tournamentId)?.rounds ?? [];
 
   return (
     <>
+      {!quizzes && !error && <p role="status" className="my-6 text-muted">{sw?"Inapakia chemsha bongo zako…":"Loading your quizzes…"}</p>}
+      {!!quizzes?.length && <label className="mt-6 block max-w-md font-semibold">{sw?"Tafuta chemsha bongo":"Find a quiz"}<input type="search" className={fieldClass+" mt-2 rounded-lg"} value={search} onChange={e=>setSearch(e.target.value)}/></label>}
+      {quizzes?.length && !visibleQuizzes?.length ? <p className="mt-4">No matching quizzes. <button className="min-h-11 font-semibold underline" onClick={()=>setSearch("")}>Clear search</button></p> : null}
       {error && (
         <p role="alert" className="mt-6 text-sm text-bad">
-          {error}
+          {error} <button type="button" className="underline" onClick={()=>void load()}>{sw?"Pakia orodha tena":"Refresh list"}</button>
         </p>
       )}
 
@@ -100,7 +109,7 @@ export function MyQuizzes({ joinLabel }: { joinLabel: string }) {
 
       {quizzes && quizzes.length > 0 && (
         <ul className="mt-8 border-t border-line">
-          {quizzes.map((quiz) => (
+          {visibleQuizzes?.map((quiz) => (
             <li key={quiz.id} className="grid items-center gap-x-4 gap-y-3 border-b border-line py-4 sm:grid-cols-[minmax(0,1fr)_auto]">
               <div className="min-w-0">
                 <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-white [font-stretch:100%]">
@@ -120,7 +129,7 @@ export function MyQuizzes({ joinLabel }: { joinLabel: string }) {
                   Delete
                 </Button>
                 <Button size="sm" onClick={() => openLaunch(quiz)}>
-                  Host live
+                  {sw?"Anzisha mchezo":"Host live"}
                 </Button>
               </div>
             </li>
@@ -143,11 +152,12 @@ export function MyQuizzes({ joinLabel }: { joinLabel: string }) {
 
         {mode === "tournament" && (
           <>
+            {tournamentError && <p role="alert" className="mb-3">{tournamentError} <button className="underline" onClick={()=>void chooseMode("tournament")}>Retry tournament list</button></p>}
             <label className="mb-4 block">
               <span className="mb-1.5 block text-sm font-medium">Tournament</span>
               <select value={tournamentId} onChange={(e) => chooseTournament(e.target.value)} className={fieldClass} disabled={!tournaments}>
-                {!tournaments && <option>Loading your tournaments…</option>}
-                {tournaments && tournaments.length === 0 && <option value="">You have no active tournaments yet</option>}
+                {!tournaments && <option>{tournamentError ? "Tournament list unavailable" : "Loading your tournaments…"}</option>}
+                {tournaments && tournaments.length === 0 && <option value="">{sw?"Hakuna mashindano yanayofaa":"No active tournaments eligible for quiz scoring"}</option>}
                 {tournaments?.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
@@ -178,7 +188,7 @@ export function MyQuizzes({ joinLabel }: { joinLabel: string }) {
           <Button variant="line" size="sm" onClick={() => setLaunching(null)}>
             Cancel
           </Button>
-          <Button size="sm" onClick={launch} disabled={opening}>
+          <Button size="sm" onClick={launch} disabled={opening || (mode==="tournament" && (!tournamentId || !roundId))}>
             {opening ? "Opening…" : "Open the big screen"}
           </Button>
         </div>

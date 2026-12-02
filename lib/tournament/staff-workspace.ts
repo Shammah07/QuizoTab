@@ -48,6 +48,16 @@ export function staffWorkspace(db: Db, id: string, roomId: string, session: Sess
       .where(and(eq(entries.tournamentId,id),eq(entries.roomId,roomId),inArray(entries.contextId,released.map(c=>c.id))))
       .orderBy(desc(entries.createdAt),desc(entries.revision)) : [];
     const history = roomEntries.map(({judgeId,points,reason,...row})=>({...row,points:judgeId===actor.userId || row.status==="approved" ? points : null,reason:judgeId===actor.userId ? reason : null}));
+    const decisions = role==="room_host" && contexts.length ? await tx.select({
+      context:entries.contextId, round:entries.roundId, team:entries.teamId, question:entries.questionKey,
+      points:entries.points, status:entries.status, revision:entries.revision,
+    }).from(entries).where(and(eq(entries.tournamentId,id),eq(entries.roomId,roomId),
+      inArray(entries.contextId,contexts.map(c=>c.id)),inArray(entries.status,["approved","rejected","superseded"])))
+      .orderBy(desc(entries.reviewedAt),desc(entries.id)).limit(20) : [];
+    const recentReviews=decisions.map(d=>({
+      fixture:contexts.find(c=>c.id===d.context)?.label,round:config.rounds.find(r=>r.id===d.round)?.name,
+      team:teamMap.get(d.team)?.name,question:d.question,points:d.points,status:d.status,revision:d.revision,
+    }));
     const awards = role === "room_host" ? await officialAwards(tx,id,roomId) : [];
     const eligible = new Set([...released.flatMap(c=>c.teams),...awards.map(a=>a.teamId)]);
     const entrants = registered.filter(team=>eligible.has(team.id));
@@ -56,7 +66,7 @@ export function staffWorkspace(db: Db, id: string, roomId: string, session: Sess
          {label:"Break rounds",entrants:entrants.filter(t=>pairings.some(p=>p.released && p.roomId===roomId && p.stage!=="preliminary" && (p.teamAId===t.id || p.teamBId===t.id))),rounds:config.rounds.filter(r=>r.stage!=="preliminary")}]
       : [{label:"Official room standings",entrants,rounds:config.rounds}]).filter(group=>group.rounds.length && group.entrants.length)
       .map(group=>({label:group.label,rows:computeStandings(group.entrants,roundTotals(awards),group.rounds).map(({id,name,total})=>({id,name,total}))}));
-    return { tournament:t.name,status:t.status,room:room.name,userId:actor.userId,role,contexts,history,
+    return { tournament:t.name,status:t.status,room:room.name,userId:actor.userId,role,contexts,history,recentReviews,
       standings:role==="room_host" ? standings : [] };
   }, { isolationLevel:"repeatable read", accessMode:"read only" });
 }

@@ -45,12 +45,13 @@ export function spectatorView(db: Db, key: string, section: string = "overview",
         (roomId !== undefined && (section !== "standings" || !rooms.some(r => r.id === roomId)))) throw denied();
     const room = rooms.find(r => r.id === roomId);
     const header = { title: tournamentTitle(t, config.name), about: sharing.about, format: config.format,
-      competitionStatus: t.status, status: todayStatus(config), standings, draw, room: room?.name ?? null };
+      competitionStatus: t.status, status: todayStatus(config), standings, draw, room: room?.name ?? null, champion: null as string | null };
     const [source] = await tx.select({ engine: tournaments.scoringEngineVersion }).from(tournaments).where(eq(tournaments.id,t.id));
     const relational = source.engine === "room_v1";
     if (room && !relational && !draw) throw denied(); // Legacy room membership comes solely from the draw.
     const selectable = standings && (draw || (relational && !FORMATS[config.format].hasDraw)) ? rooms.filter(r => !room || r.id === room.id).map(({id,name}) => ({id,name})) : [];
-    if (section === "overview") return { ...header, rooms: selectable, tables: [], fixtures: [], contexts: [], updatedAt: null };
+    const final = relational && standings && draw && !room && pairings.find(p=>p.stage==="final" && p.released);
+    if (section === "overview" && !final) return { ...header, rooms: selectable, tables: [], fixtures: [], contexts: [], updatedAt: null };
     const [doc] = relational ? await tx.select({ value: tournamentState.value }).from(tournamentState)
       .where(and(eq(tournamentState.tournamentId,t.id), eq(tournamentState.key,"scoringPlan"))) : [];
     const plan = readScoringPlan(doc?.value);
@@ -66,6 +67,11 @@ export function spectatorView(db: Db, key: string, section: string = "overview",
       stageRoundsFor(config,p.stage,p.matchLabel).some(r => r.id === s.roundId))));
     const totals = relational ? roundTotals(awards) : approved;
     const name = (id?: string | null) => registered.find(team => team.id === id)?.name ?? null;
+    if (final) {
+      const result = officialFixture(final,config,plan,awards);
+      if (result.complete) header.champion = name(result.winnerId);
+    }
+    if (section === "overview") return { ...header, rooms: selectable, tables: [], fixtures: [], contexts: [], updatedAt: null };
     const fixtures = draw ? (section === "draw" ? currentPairings(pairs,true) : config.format === "knockout" ? pairs : []).map(p => ({
       stage: STAGE_LABELS[p.stage], label: p.matchLabel, room: rooms.find(r => r.id === p.roomId)?.name ?? null,
       a: name(p.teamAId), b: name(p.teamBId), winner: !standings ? null : name(relational ?

@@ -82,6 +82,22 @@ export async function checkSpectators(db: Db, f: Awaited<ReturnType<typeof scori
       await assert.rejects(ownerReopening(adapter,id,"hall",westHost,{contextId:pair.id,configRevision,lifecycleRevision,reason:"Recheck result"}),{status:409});
       const board = await spectatorView(adapter,id,"standings","west");
       assert.deepEqual(board.tables[1].rows.map(t => t.name),["A","C"]);
+      assert.equal((await spectatorView(adapter,id,"overview")).champion,null);
+      // Projection fixtures exercise a completed final bye and each disclosure boundary.
+      const finalBye={...west,stage:"final" as const,matchLabel:"Final"};
+      await writeState(db,id,"pairings",[finalBye]);
+      const state=await readState(db,id);
+      for(const section of ["overview","standings","draw"] as const){
+        assert.equal((await spectatorView(adapter,id,section)).champion,"C");
+      }
+      assert.equal((await spectatorView(adapter,id,"standings","west")).champion,null);
+      await writeState(db,id,"pairings",[{...finalBye,released:false}]);
+      assert.equal((await spectatorView(adapter,id,"overview")).champion,null);
+      await writeState(db,id,"pairings",[finalBye]);
+      for(const restriction of [{showStandings:false},{showDraw:false}]){
+        await writeState(db,id,"sharing",{...state.sharing,...restriction});
+        assert.equal((await spectatorView(adapter,id,"overview")).champion,null);
+      }
     }
   }
 }

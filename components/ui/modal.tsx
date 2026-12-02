@@ -29,7 +29,10 @@ export function Modal({ open, onClose, title, closeLabel = "Close", children, cl
     <dialog
       ref={ref}
       aria-label={title}
-      onClose={onClose}
+      onClose={event => {
+        // A queued close event can arrive after the next confirmation has opened.
+        if (!event.currentTarget.open) onClose();
+      }}
       // A click on the dimmed area outside the box lands on the dialog element itself
       onClick={(event) => {
         if (event.target === ref.current) onClose();

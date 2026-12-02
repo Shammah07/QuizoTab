@@ -1,3 +1,4 @@
+import { getLang } from "@/lib/i18n";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { QuizEditor } from "@/components/quiz/editor";
@@ -13,7 +14,7 @@ export default async function EditQuizPage({ params }: PageProps<"/quiz/[id]/edi
   if (!(await getSession())) redirect(`/login?notice=quiz-login&next=/quiz/${id}/edit`);
   return (
     <QuizFrame links={[{ href: "/quiz", label: "All quizzes" }]}>
-      <QuizEditor quizId={Number(id)} />
+      <QuizEditor sw={(await getLang())==="sw"} quizId={Number(id)} />
     </QuizFrame>
   );
 }

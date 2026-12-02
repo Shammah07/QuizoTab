@@ -141,6 +141,8 @@ export function Dashboard({ lang, initial, initialTab, audienceUrl, judgeUrl }: 
     { key: "judges", label: "Judges", count: view.judges.length },
     { key: "share", label: "Share" },
   ];
+  const swTabs: Record<string,string>={overview:"Muhtasari",settings:"Mipangilio",teams:"Timu",scores:"Alama",draw:"Ratiba",rooms:"Vyumba",operations:"Uendeshaji wa vyumba",judges:"Waamuzi",share:"Kushiriki"};
+  const sections=lang==="sw"?tabs.map(t=>({...t,label:swTabs[t.key]})):tabs;
   const shownTab = view.roomAwards!==null && tab==="scores" ? "operations" : !usesDraw && tab === "draw" ? "overview" : tab;
 
   return (
@@ -175,7 +177,8 @@ export function Dashboard({ lang, initial, initialTab, audienceUrl, judgeUrl }: 
         </div>
       </div>
 
-      <Tabs tabs={tabs} active={shownTab} onChange={setTab} label="Tournament sections" />
+      <label className="mb-6 block font-semibold md:hidden">{lang==="sw"?"Sehemu ya mashindano":"Tournament section"}<select className="mt-2 min-h-12 w-full rounded-lg border border-line bg-panel px-3" value={shownTab} onChange={e=>setTab(e.target.value)}>{sections.map(t=><option key={t.key} value={t.key}>{t.label}</option>)}</select></label>
+      <div className="hidden md:block"><Tabs tabs={sections} active={shownTab} onChange={setTab} label={lang==="sw"?"Sehemu za mashindano":"Tournament sections"} /></div>
 
       {error && (
         <Alert type="error" className="mb-5">

@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/site/logo";
+import { CopyButton } from "@/components/host/bits";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import type { QuizQuestion } from "@/lib/db/schema";
@@ -46,6 +47,7 @@ export function BigScreen({ gameId, joinUrl, joinLabel }: { gameId: number; join
   // Updated a few times a second while a question is open, so the clock moves
   const [timing, setTiming] = useState({ waiting: 0, left: 0 });
 
+  const [commandError,setCommandError]=useState("");
   const busy = useRef(false);
   const opens = useRef<() => number>(() => 0);
   const clock = useRef<() => number>(() => 0);
@@ -63,17 +65,22 @@ export function BigScreen({ gameId, joinUrl, joinLabel }: { gameId: number; join
 
   const refresh = useCallback(async () => {
     const result = await api<View>(`/api/host/games/${gameId}`);
-    if (result.ok) apply(result);
-    else if (result.status === 404 || result.status === 401) setError(result.error);
+    if (result.ok) {apply(result);setError("");}
+    else {
+      setError(result.error);
+      if ([401,403,404].includes(result.status)) setView(null);
+    }
   }, [gameId, apply]);
 
   const advance = useCallback(
     async (to: "start" | "reveal" | "next" | "end") => {
       if (busy.current) return;
       busy.current = true;
+      setCommandError("");
       const result = await api<View>(`/api/host/games/${gameId}/advance`, { body: { to } });
       busy.current = false;
       if (result.ok) apply(result);
+      else setCommandError(result.status===0 ? "Confirmation unavailable. Check the current game phase before continuing." : result.error);
     },
     [gameId, apply],
   );
@@ -123,7 +130,7 @@ export function BigScreen({ gameId, joinUrl, joinLabel }: { gameId: number; join
   async function kick(player: { id: number; name: string }) {
     if (!confirm(`Remove ${player.name} from the game?`)) return;
     const result = await api<View>(`/api/host/games/${gameId}/kick`, { body: { player_id: player.id } });
-    if (result.ok) apply(result);
+    if (result.ok) {setCommandError("");apply(result);} else setCommandError(result.error);
   }
 
   function fullscreen() {
@@ -146,8 +153,9 @@ export function BigScreen({ gameId, joinUrl, joinLabel }: { gameId: number; join
         )}
       </div>
 
+      {commandError && <p role="alert" className="mx-6 mt-4 rounded-lg border border-bad p-3">{commandError} <button className="min-h-11 underline" onClick={()=>void refresh()}>Refresh game</button></p>}
       <main className="flex flex-1 flex-col px-6 py-6 lg:px-10" aria-live="polite">
-        {error && <p className="text-bad">{error}</p>}
+        {error && <p role="status" className="rounded-lg border border-line p-3">{error} <button className="min-h-11 underline" onClick={()=>void refresh()}>Refresh game</button></p>}
         {!view && !error && <p className="text-muted">Loading the game…</p>}
         {view?.status === "lobby" && <Lobby view={view} joinUrl={joinUrl} joinLabel={joinLabel} onStart={() => advance("start")} onKick={kick} />}
         {view && (view.status === "question" || view.status === "reveal") && view.question && (
@@ -218,7 +226,8 @@ function Lobby({ view, joinUrl, joinLabel, onStart, onKick }: { view: View; join
         <p className="text-sm text-muted">Players open this address on their phones and type the PIN</p>
         <p className="wide mt-3 font-display text-[clamp(20px,2vw,28px)] leading-tight font-extrabold break-words text-white">{joinLabel}</p>
         <p className="mt-6 text-sm text-muted">Or share the link with the PIN already filled in:</p>
-        <p className="mt-1 break-words text-live">{`${joinUrl}?pin=${view.pin}`}</p>
+        <p className="my-2 break-words text-live">{`${joinUrl}?pin=${view.pin}`}</p>
+        <CopyButton label="Copy player link" text={`${joinUrl}?pin=${view.pin}`} />
       </div>
     </div>
   );

@@ -34,7 +34,7 @@ type Lookup = { title: string; teams: GameTeam[] | null; started: boolean };
 
 const inputClass = "h-12 w-full border border-line bg-white/5 px-3 text-base text-text focus:border-live focus:outline-none";
 
-export function PlayScreen({ pin: initialPin }: { pin: string }) {
+export function PlayScreen({ pin: initialPin, sw=false }: {sw?:boolean; pin: string }) {
   const [pin, setPin] = useState(initialPin);
   const [game, setGame] = useState<Lookup | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -153,10 +153,10 @@ export function PlayScreen({ pin: initialPin }: { pin: string }) {
             }}
             className="border border-line bg-panel p-6"
           >
-            <h1 className="text-3xl font-extrabold text-white">Join a live quiz</h1>
-            <p className="mt-2 text-muted">Type the 6-digit game PIN shown on the big screen. Playing is free.</p>
+            <h1 className="text-3xl font-extrabold text-white">{sw?"Jiunge na chemsha bongo":"Join a live quiz"}</h1>
+            <p className="mt-2 text-muted">{sw?"Ingiza PIN yenye tarakimu sita kutoka kwenye skrini ya mwenyeji. Kucheza ni bure.":"Type the 6-digit game PIN shown on the big screen. Playing is free."}</p>
             <label className="mt-5 block">
-              <span className="mb-1.5 block text-sm font-medium">Game PIN</span>
+              <span className="mb-1.5 block text-sm font-medium">{sw?"PIN ya mchezo":"Game PIN"}</span>
               <input
                 name="pin"
                 defaultValue={pin}
@@ -175,7 +175,7 @@ export function PlayScreen({ pin: initialPin }: { pin: string }) {
               </p>
             )}
             <Button type="submit" className="mt-5 w-full" disabled={busy}>
-              Next
+              {sw?"Endelea":"Next"}
             </Button>
           </form>
         ) : (
@@ -183,7 +183,7 @@ export function PlayScreen({ pin: initialPin }: { pin: string }) {
             <h1 className="text-3xl font-extrabold text-white">{game.title}</h1>
             <p className="mt-2 text-muted">{game.teams ? "Pick your team. One phone plays for the whole team." : "Choose the name the big screen will show."}</p>
             <label className="mt-5 block">
-              <span className="mb-1.5 block text-sm font-medium">{game.teams ? "Your team" : "Nickname"}</span>
+              <span className="mb-1.5 block text-sm font-medium">{game.teams ? (sw?"Timu yako":"Your team") : (sw?"Jina la mchezo":"Nickname")}</span>
               {game.teams ? (
                 <select name="team" required autoFocus defaultValue="" className={inputClass}>
                   <option value="">Choose your team</option>
@@ -203,7 +203,7 @@ export function PlayScreen({ pin: initialPin }: { pin: string }) {
               </p>
             )}
             <Button type="submit" className="mt-5 w-full" disabled={busy}>
-              {game.started ? "Join the game in progress" : "Join"}
+              {game.started ? (sw?"Jiunge na mchezo unaoendelea":"Join the game in progress") : (sw?"Jiunge":"Join")}
             </Button>
           </form>
         )}
@@ -237,11 +237,11 @@ export function PlayScreen({ pin: initialPin }: { pin: string }) {
 
   const rankLine = (
     <p className="mt-5 text-center text-muted">
-      You&apos;re <strong className="text-white">{ordinal(view.you.rank)}</strong> of {view.you.of} with{" "}
+      {sw?"Nafasi ya":"You're"} <strong className="text-white">{sw?view.you.rank:ordinal(view.you.rank)}</strong> {sw?"kati ya":"of"} {view.you.of} {sw?"kwa":"with"}{" "}
       <strong className="text-white">
         {view.you.score.toLocaleString("en-US")}
       </strong>{" "}
-      points
+      {sw?"alama":"points"}
     </p>
   );
 
@@ -287,7 +287,7 @@ export function PlayScreen({ pin: initialPin }: { pin: string }) {
       <div>
         {r?.correct ? (
           <div className="bg-good px-6 py-10 text-center text-studio">
-            <p className="text-4xl font-extrabold">Correct!</p>
+            <p className="text-4xl font-extrabold">{sw?"Sahihi!":"Correct!"}</p>
             <p className="wide mt-2 font-display text-3xl font-extrabold">+{r.points.toLocaleString("en-US")}</p>
             {view.you.streak >= 2 && <p className="mt-2 font-medium">{view.you.streak} right in a row</p>}
           </div>
@@ -307,7 +307,7 @@ export function PlayScreen({ pin: initialPin }: { pin: string }) {
     const ahead = view.you.rank > 1 ? top[view.you.rank - 2] : undefined;
     body = (
       <div className="text-center">
-        <p className="text-sm text-muted">Leaderboard</p>
+        <p className="text-sm text-muted">{sw?"Msimamo":"Leaderboard"}</p>
         <p className="mt-3 text-4xl font-extrabold text-white">{view.you.rank === 1 ? "You're in the lead!" : `You're ${ordinal(view.you.rank)}`}</p>
         {ahead && (
           <p className="mt-2 text-muted">
@@ -323,7 +323,7 @@ export function PlayScreen({ pin: initialPin }: { pin: string }) {
     storage.set(`quizotab-play-${pin}`, null);
     body = (
       <div>
-        <p className="text-center text-sm text-muted">Final results</p>
+        <p className="text-center text-sm text-muted">{sw?"Matokeo ya mwisho":"Final results"}</p>
         <p className="mt-2 text-center text-4xl font-extrabold text-white">{place}</p>
         {rankLine}
         <ol className="mt-6 border-t border-line">
