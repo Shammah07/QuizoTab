@@ -1,5 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { RoomOperationsPanel } from "@/components/host/room-operations-panel";
+import { PairingsPanel } from "@/components/host/pairings-panel";
+import { defaultConfig } from "@/lib/tournament/rules";
 
 async function test() {
   let revision="initial",writes=0;
@@ -81,6 +83,14 @@ async function test() {
   reason().value = "Check the scoring sheet";
   btn("Reopen Skills")!.click();
   await until(()=>attempts===2 && !btn("Review reopening") && document.body.textContent.includes("Skills · Released"),"Official monitor did not refresh after reopening");
+  let openedTeams = false;
+  root.render(<PairingsPanel config={defaultConfig()} lang="sw" onManageTeams={()=>{openedTeams=true;}}
+    teams={[]} scores={[]} fixtureResults={{}} pairings={[]} rooms={[]} judges={[]}
+    onPairingsChange={async()=>{throw Error("Unexpected draw write");}} onConfigChange={async()=>{throw Error("Unexpected config write");}}/>);
+  await until(()=>!!btn("Fungua timu"),"Missing team setup action");
+  if (!document.body.textContent.includes("angalau timu mbili") || btn("Generate")) throw Error("Incorrect first draw state");
+  btn("Fungua timu")!.click();
+  if (!openedTeams) throw Error("Teams navigation failed");
   document.getElementById("result")!.textContent="PASS";
 }
 void test().catch(error=>{document.getElementById("result")!.textContent="FAIL "+String(error);});

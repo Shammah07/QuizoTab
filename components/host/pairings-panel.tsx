@@ -35,6 +35,8 @@ import { ConfirmButton, fieldClass, iconButtonClass, panelClass } from "./bits";
 // tiebreaks and release the draw to the audience
 
 type Props = {
+  lang: "en" | "sw";
+  onManageTeams: () => void;
   config: TournamentConfig;
   teams: Team[];
   scores: Award[];
@@ -48,7 +50,7 @@ type Props = {
 
 type Section = { stage: Stage; matchLabel: string | null; label: string; ready: boolean; note: string; generate: () => Pairing[] };
 
-export function PairingsPanel({ config, teams, scores, fixtureResults, pairings, rooms, judges, onPairingsChange, onConfigChange }: Props) {
+export function PairingsPanel({ lang, onManageTeams, config, teams, scores, fixtureResults, pairings, rooms, judges, onPairingsChange, onConfigChange }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const format = formatOf(config);
@@ -135,6 +137,17 @@ export function PairingsPanel({ config, teams, scores, fixtureResults, pairings,
     const panel = room.panelistIds.map((id) => judges.find((j) => j.id === id)?.name).filter(Boolean);
     return `${room.name}${host ? ` · Host: ${host.name}` : " · No host assigned"}${panel.length ? ` · Panel: ${panel.join(", ")}` : ""}`;
   };
+
+  if (!pairings.length && teams.length < 2) {
+    const sw = lang === "sw";
+    return <section className={cn(panelClass, "space-y-3 p-5")}>
+      <h3 className="text-lg font-bold">{sw ? "Andaa droo ya kwanza" : "Prepare the first draw"}</h3>
+      <p>{teams.length === 1
+        ? (sw ? "Ongeza timu moja zaidi ili kuunda droo." : "Add one more team to generate the draw.")
+        : (sw ? "Ongeza angalau timu mbili ili kuunda droo." : "Add at least two teams to generate the draw.")}</p>
+      <Button onClick={onManageTeams}>{sw ? "Fungua timu" : "Manage teams"}</Button>
+    </section>;
+  }
 
   return (
     <div className="flex flex-col gap-4">
