@@ -4,6 +4,8 @@
 This file transfers the decisions and next actions from a ChatGPT product-planning and code-audit conversation into the local QuizoTab codebase. Read this file **and** `QuizoTab_Technical_Development_Blueprint.md`, then inspect actual source files before changing anything. This is context, not proof that proposed features have been implemented.
 
 ## Product vision
+
+The private strategic references are in `E:\htdocs\Quizo Web\QuizoTab-2050 Strategy\`. Use the Playbook as governing authority and the Consolidated Strategy for the original sources. Current release scope is live quizzes and management-only tournaments with external questions. Preserve this option permanently. The December 2 amendment retains the interim film pending future creative review. See AGENTS.md for the strategic acceptance criteria.
 QuizoTab is a Tanzania-focused platform for (1) Kahoot/Wayground-inspired live quizzes with codes, interactive answers, practice and leaderboards; and (2) physical quiz tournaments for schools, universities, companies and community groups, with teams assigned to rooms, judges manually recording question-level scores, independent room hosts approving entries, and spectators viewing approved live standings using a public tournament code. Contestants in physical tournaments use a physical buzzer; an optional digital buzzer may be added later. Tournament organizers should be able to upload PPTX slides for projected questions. Support Kiswahili/English, mobile-first interfaces, unreliable connectivity, and local needs. Paid event hosting will eventually use Snippe, while joining and spectating should remain free where appropriate.
 
 ## Current technology and deployment

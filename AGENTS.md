@@ -11,6 +11,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # QuizoTab Project Instructions
 
+## Strategic authority
+
+Consult the private QuizoTab 2050 framework in `E:\htdocs\Quizo Web\QuizoTab-2050 Strategy\` for substantial implementation decisions. The Pitch, Execution and Risk Playbook governs decisions. The Consolidated Strategy and Product Roadmap supplies the original strategic autopsy and product vision. Apply the December 2 film amendment in FRONTEND_REVIEW.md.
+
+Identify the customer or community problem, recurring value and competitive differentiation. Weigh security, privacy, competition integrity, reliability, accessibility, financial feasibility and maintainability against measurable acceptance criteria. Report the roadmap phase, source sections, evidence, residual exposure, release impact and next milestone. Keep the PDFs and private financial and risk material outside Git.
+
 ## Context and Scope
 
 QuizoTab is a Tanzania-focused platform for
