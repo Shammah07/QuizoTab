@@ -190,7 +190,9 @@ await check("live game: reveal, leaderboard, next question, finish", async () =>
   const a = (await playerByToken(db, tokenA))!;
   const revealed = await playerView(db, g, a);
   assert.equal("correct" in revealed && revealed.correct, 0);
-  assert.equal("result" in revealed && revealed.result?.correct, true);
+  assert.ok("result" in revealed && revealed.result?.correct);
+  assert.equal(revealed.you.rank, 1);
+  assert.equal(revealed.you.score, revealed.result.points);
   assert.equal(error(await answer(db, g, (await playerByToken(db, tokenB))!, 0, 0)), "Too late: this question has closed.");
 
   g = value(await advance(db, g, "next"));

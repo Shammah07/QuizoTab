@@ -239,7 +239,7 @@ export function PlayScreen({ pin: initialPin }: { pin: string }) {
     <p className="mt-5 text-center text-muted">
       You&apos;re <strong className="text-white">{ordinal(view.you.rank)}</strong> of {view.you.of} with{" "}
       <strong className="text-white">
-        <Score key={view.index} score={view.you.score} gained={view.you.gained ?? 0} showGain={view.index > 0} delay={400} />
+        {view.you.score.toLocaleString("en-US")}
       </strong>{" "}
       points
     </p>

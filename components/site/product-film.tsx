@@ -24,7 +24,7 @@ export function ProductFilm({ sw }: { sw: boolean }) {
       motion.removeEventListener("change", limitMotion);
     };
   }, []);
-  const media = "/media/create-compete-connect-v2";
+  const media = "/media/create-compete-connect-v3";
   return <figure>
     <video ref={player} width={2560} height={1440} controls playsInline muted preload="none"
       aria-label={sw ? "Video ya QuizoTab" : "QuizoTab product film"}

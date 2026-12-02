@@ -11,6 +11,7 @@ try {
     await page.goto("http://127.0.0.1:3100/?lang="+lang,{waitUntil:"load"});
     const film=page.locator("#showcase video");
     assert.equal(await film.count(),1);
+    assert.equal(await film.getAttribute("src"),"/media/create-compete-connect-v3.mp4");
     assert.equal(await page.locator("#sample-scene").count(),0);
     assert.equal(requests.length,0);
     await film.scrollIntoViewIfNeeded();
@@ -28,6 +29,14 @@ try {
     await page.waitForFunction(()=>document.querySelector("#showcase video").currentTime>83.1);
     assert.ok(await film.evaluate(v=>v.getBoundingClientRect().right<=innerWidth));
     assert.equal(await film.locator("track").count(),2);
+    const captions=film.locator('track[srclang="'+lang+'"]');
+    const cueFile=await page.request.get(await captions.evaluate(track=>track.src));
+    assert.ok(cueFile.ok());
+    assert.match(await cueFile.text(),/^WEBVTT/);
+    const transcript=page.locator("#showcase figcaption a");
+    const transcriptFile=await page.request.get(await transcript.evaluate(link=>link.href));
+    assert.ok(transcriptFile.ok());
+    assert.ok((await transcriptFile.text()).includes(lang==="en"?"Corporate training":"wasilisho"));
     await page.emulateMedia({reducedMotion:"no-preference"});
     await page.reload({waitUntil:"domcontentloaded"});
     await film.scrollIntoViewIfNeeded();

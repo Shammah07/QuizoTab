@@ -6,7 +6,7 @@ import { join, resolve, isAbsolute } from "node:path";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 const [mode, logins, output] = process.argv.slice(2);
-assert.ok(["champion","public","quiz","organizer","draw","score","business"].includes(mode) && isAbsolute(output) && isAbsolute(logins));
+assert.ok(["champion","public","quiz","organizer","draw","score","business","spectator","edit-fields","progression"].includes(mode) && isAbsolute(output) && isAbsolute(logins));
 const root=process.cwd(), dir=resolve(output);
 assert.ok(!dir.toLowerCase().startsWith(root.toLowerCase()));
 mkdirSync(dir,{recursive:true});
@@ -52,11 +52,18 @@ async function take(win,name,element,height=520){
     }
 
   });
-  const data=await element.screenshot({type:"jpeg",quality:98,animations:"disabled",style:"nextjs-portal{display:none!important}"});
+  const data=await element.screenshot({type:"jpeg",quality:98,animations:"disabled",style:"nextjs-portal, .fixed.bottom-0:has(button){visibility:hidden!important}"});
   const shot=sharp(data);
   const info=await shot.metadata();
-  await shot.extract({left:0,top:0,width:info.width,height:Math.min(info.height,height*4)}).jpeg({quality:97}).toFile(join(dir,name+".jpg"));
+  const framed=await shot.extract({left:0,top:0,width:info.width,height:Math.min(info.height,height*4)}).jpeg({quality:97}).toBuffer();
+  writeFileSync(join(dir,name+".jpg"),framed);
   console.log("Captured",name);
+}
+// End a shot between controls, even when a form is taller than the viewport.
+async function takeThrough(win,name,parent,last){
+  const [container,field]=await Promise.all([parent.boundingBox(),last.boundingBox()]);
+  assert.ok(container && field);
+  await take(win,name,parent,Math.ceil(field.y+field.height-container.y)+4);
 }
 async function api(win,path,data){
   const r=await win.request.fetch(origin+path,{method:data?"POST":"GET",maxRedirects:0,headers:{origin},...(data?{data}:{})});
@@ -90,22 +97,41 @@ try {
     const format=owner.getByRole("button",{name:/Choose championship/i});
     await take(owner,"formats",format.locator(".."));
     await format.click();
-    await owner.locator("form input").first().fill("Coastal Knowledge Cup");
-    await take(owner,"configure",owner.locator("main form").first());
+    const name=owner.locator("form input").first();
+    await name.fill("Staging championship");
+    await takeThrough(owner,"configure",owner.locator("main form").first(),name);
     await go(owner,"/host/"+id);
     await take(owner,"guide",owner.getByRole("heading",{name:"Organizer setup guide"}).locator(".."));
-    await take(owner,"readiness",owner.locator("article").filter({has:owner.getByRole("heading",{name:"East",exact:true})}).first().locator(".."));
+
     await go(owner,"/host/"+id+"?tab=teams");
     const roster=owner.getByRole("textbox",{name:"Search teams"}).locator("../..");
     await take(owner,"teams",roster.locator("ul").first());
     await go(owner,"/host/"+id+"?tab=rooms");
     const east=owner.getByRole("heading",{name:"East",exact:true}).locator("xpath=ancestor::li[1]");
-    await take(owner,"rooms",east);
+    await take(owner,"rooms",east.locator("form").first());
     await take(owner,"assign",east.locator("form").filter({has:owner.locator("input[type=email]")}));
     await go(owner,"/host/"+id+"?tab=operations");
     await owner.getByRole("button",{name:"Edit competition plan"}).click();
-    await take(owner,"plan",owner.getByRole("heading",{name:"Question plan"}).locator(".."));
-    await take(owner,"fixtures",owner.getByRole("heading",{name:"East",exact:true}).first().locator(".."));
+    const plan=owner.getByRole("heading",{name:"Question plan"}).locator("..");
+    await takeThrough(owner,"plan",plan,plan.locator("fieldset > div").nth(1));
+    const operations=owner.getByRole("heading",{name:"East",exact:true}).first().locator("..");
+    await takeThrough(owner,"readiness",operations,operations.locator("p").nth(1));
+    await take(owner,"fixtures",operations.locator("article").first());
+  }
+  if(mode==="progression"){
+    const owner=await screen(0);
+    await go(owner,"/host/"+id+"?tab=draw");
+    const final=owner.getByRole("heading",{name:"Grand finale",exact:true}).locator("xpath=ancestor::section[1]");
+    await take(owner,"final-draw",final);
+  }
+  if(mode==="spectator"){
+    const guest=await screen();
+    await go(guest,"/host/t");
+    await take(guest,"guest-entry",guest.locator("main form"));
+    await go(guest,"/host/t/"+id+"/standings");
+    const rows=guest.locator("ol").filter({has:guest.locator("details")}).first();
+    await rows.locator("summary").first().click();
+    await take(guest,"current-breakdown",rows);
   }
   if(mode==="business"){
     const editor=await screen(0);await go(editor,"/quiz/new");
@@ -114,47 +140,61 @@ try {
     for(const [key,question,a,b] of [
       ["training","What should you do before lifting a heavy box?","Check the weight","Start lifting"],
       ["onboarding","Where can new colleagues find the leave policy?","Staff handbook","Events calendar"],
-      ["assessment","Which topic should we practise next?","Customer handover","Product knowledge"]
+      ["assessment","Which handover includes enough detail?","Owner and next action","A ticket number only"],
+      ["lesson","What causes the tides along our coast?","The Moon’s gravity","The afternoon breeze"],
+      ["community","Which instrument belongs to a taarab ensemble?","Oud","Bagpipes"]
     ]){
       await q.fill(question);
       await editor.getByPlaceholder("Answer 1",{exact:true}).fill(a);await editor.getByPlaceholder("Answer 2",{exact:true}).fill(b);
       await take(editor,key,card);
     }
   }
-  if(mode==="quiz"){
-    const owner=await screen(0),player=await screen();
+  if(mode==="quiz" || mode==="edit-fields"){
+    const owner=await screen(0);
     await go(owner,"/quiz/new");
     const title=owner.getByPlaceholder("e.g. East African Geography"),question=owner.getByPlaceholder("Type the question");
-    await title.fill("Coastal geography");await take(owner,"editor",title.locator(".."),300);
+    await title.fill("Coastal geography");
+    await title.blur();
+    await takeThrough(owner,"editor",title.locator(".."),title);
     const card=question.locator('xpath=ancestor::*[.//input[@placeholder="Answer 1"]][1]');
+    await card.locator("select").first().selectOption("60");
     for(let i=0;i<=12;i++){
       await question.fill("Which ocean borders Tanzania?".slice(0,i*4));
       if(i>=7){await owner.getByPlaceholder("Answer 1",{exact:true}).fill("Indian Ocean".slice(0,(i-6)*3));await owner.getByPlaceholder("Answer 2",{exact:true}).fill("Atlantic Ocean".slice(0,(i-6)*3))}
       await take(owner,"question-"+i,card,460);
     }
-    const quiz=await api(owner,"/api/quizzes",{title:"Coastal geography",questions:[{text:"Which ocean borders Tanzania?",answers:["Indian Ocean","Atlantic Ocean"],correct:0,time:60,points:1}]});
-    const game=await api(owner,"/api/host/games",{quiz_id:quiz.id}),path="/api/host/games/"+game.game_id;
-    const {pin}=await api(owner,path);
-    await go(owner,"/quiz/host/"+game.game_id);
-    await take(owner,"lobby",owner.locator("[aria-label^='Game PIN']").locator(".."));
-    await go(player,"/play");const form=player.locator("form");
-    for(let n=0;n<=6;n++){await form.locator("input").fill(pin.slice(0,n));await take(player,"pin-"+n,form)}
-    await form.getByRole("button",{name:"Next",exact:true}).click();
-    await player.locator("[name=nick]").fill("Mwanza Owls");await take(player,"nickname",form);
-    await form.getByRole("button",{name:"Join",exact:true}).click();await player.getByText("You're in!",{exact:true}).waitFor();
-    await api(owner,path+"/advance",{to:"start"});
-    const answer=player.getByRole("button",{name:/Indian Ocean/});await answer.waitFor();
-    await take(player,"answer",answer.locator("../../.."));
-    const receipt=player.waitForResponse(r=>new URL(r.url()).pathname==="/api/games/answer");
-    await answer.click();assert.ok((await receipt).ok());await api(owner,path+"/advance",{to:"reveal"});
-    await take(player,"reveal",player.getByText("Correct!",{exact:true}).locator(".."));
-    await api(owner,path+"/advance",{to:"end"});
+    if(mode==="quiz"){
+      const player=await screen();
+      const quiz=await api(owner,"/api/quizzes",{title:"Coastal geography",questions:[{text:"Which ocean borders Tanzania?",answers:["Indian Ocean","Atlantic Ocean"],correct:0,time:60,points:1}]});
+      const game=await api(owner,"/api/host/games",{quiz_id:quiz.id}),path="/api/host/games/"+game.game_id;
+      const {pin}=await api(owner,path);
+      await go(owner,"/quiz/host/"+game.game_id);
+      await take(owner,"lobby",owner.locator("[aria-label^='Game PIN']"));
+      await go(player,"/play");const form=player.locator("form");
+      for(let n=0;n<=6;n++){await form.locator("input").fill(pin.slice(0,n));await take(player,"pin-"+n,form)}
+      await form.getByRole("button",{name:"Next",exact:true}).click();
+      await player.locator("[name=nick]").fill("Mwanza Owls");await take(player,"nickname",form);
+      await form.getByRole("button",{name:"Join",exact:true}).click();await player.getByText("You're in!",{exact:true}).waitFor();
+      await api(owner,path+"/advance",{to:"start"});
+      const answer=player.getByRole("button",{name:/Indian Ocean/});await answer.waitFor();
+      await take(player,"answer",answer.locator("xpath=ancestor::div[.//p[contains(.,'Question 1 of')]][1]"),900);
+      const receipt=player.waitForResponse(r=>new URL(r.url()).pathname==="/api/games/answer");
+      await answer.click();assert.ok((await receipt).ok());await api(owner,path+"/advance",{to:"reveal"});
+      const result=player.getByText("Correct!",{exact:true}).locator("../..");
+      await result.waitFor();
+      const award=(await result.locator(".wide").innerText()).trim().match(/^\+([\d,]+)$/)?.[1];
+      assert.ok(award && Number(award.replaceAll(",",""))>0);
+      await result.getByText("You're 1st of 1 with "+award+" points",{exact:true}).waitFor();
+      console.log("Verified reveal and rank total",award);
+      await take(player,"reveal",result);
+      await api(owner,path+"/advance",{to:"end"});
+    }
   }
   if(mode==="draw"){
     const owner=await screen(0);
     await go(owner,"/host/"+id+"?tab=teams");
     const name=owner.getByPlaceholder("e.g. The Quiz Wizards");
-    await name.fill("Harbour Owls");
+    await name.fill("Staging East A");
     await take(owner,"register-team",name.locator("xpath=ancestor::form"));
     await go(owner,"/host/"+id+"?tab=draw");
     const round=owner.getByRole("heading",{name:/Preliminary.*Match 1/i}).locator("xpath=ancestor::section[1]");
