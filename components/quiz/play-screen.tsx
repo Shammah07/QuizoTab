@@ -1,4 +1,5 @@
 "use client";
+import {useOperationalText} from "@/components/ui/operational-language";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -35,6 +36,7 @@ type Lookup = { title: string; teams: GameTeam[] | null; started: boolean };
 const inputClass = "h-12 w-full border border-line bg-white/5 px-3 text-base text-text focus:border-live focus:outline-none";
 
 export function PlayScreen({ pin: initialPin, sw=false }: {sw?:boolean; pin: string }) {
+  const translateUI=useOperationalText();
   const [pin, setPin] = useState(initialPin);
   const [game, setGame] = useState<Lookup | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -181,12 +183,12 @@ export function PlayScreen({ pin: initialPin, sw=false }: {sw?:boolean; pin: str
         ) : (
           <form onSubmit={join} className="border border-line bg-panel p-6">
             <h1 className="text-3xl font-extrabold text-white">{game.title}</h1>
-            <p className="mt-2 text-muted">{game.teams ? "Pick your team. One phone plays for the whole team." : "Choose the name the big screen will show."}</p>
+            <p className="mt-2 text-muted">{sw ? (game.teams ? "Chagua timu yako. Kila timu itumie simu moja." : "Chagua jina litakaloonekana kwenye skrini.") : game.teams ? "Pick your team. One phone plays for the whole team." : "Choose the name the big screen will show."}</p>
             <label className="mt-5 block">
               <span className="mb-1.5 block text-sm font-medium">{game.teams ? (sw?"Timu yako":"Your team") : (sw?"Jina la mchezo":"Nickname")}</span>
               {game.teams ? (
                 <select name="team" required autoFocus defaultValue="" className={inputClass}>
-                  <option value="">Choose your team</option>
+                  <option value="">{translateUI("Choose your team")}</option>
                   {game.teams.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.name}
@@ -216,9 +218,9 @@ export function PlayScreen({ pin: initialPin, sw=false }: {sw?:boolean; pin: str
   if (view.status === "kicked") {
     return (
       <PhoneFrame>
-        <Message title="You're out of this game" text="The host removed you, or the game was reset. Join again with the PIN if you were meant to be in.">
+        <Message title={translateUI("You're out of this game")} text={sw?"Umeondolewa au mchezo umeanzishwa upya. Wasiliana na mwenyeji kama unapaswa kujiunga tena.":"The host removed you, or the game was reset. Join again with the PIN if you were meant to be in."}>
           <ButtonLink href="/play" className="mt-6">
-            Enter a PIN
+            {translateUI("Enter a PIN")}
           </ButtonLink>
         </Message>
       </PhoneFrame>
@@ -232,7 +234,7 @@ export function PlayScreen({ pin: initialPin, sw=false }: {sw?:boolean; pin: str
       <Score key={`${view.status === "question" ? "q" : "r"}:${view.index}`} score={shownScore} gained={view.status === "question" ? 0 : (view.you.gained ?? 0)} />
     </MeBadge>
   );
-  const label = `Question ${view.index + 1} of ${view.total}`;
+  const label = sw ? `Swali la ${view.index+1} kati ya ${view.total}` : `Question ${view.index + 1} of ${view.total}`;
   const q = view.question;
 
   const rankLine = (
@@ -247,20 +249,20 @@ export function PlayScreen({ pin: initialPin, sw=false }: {sw?:boolean; pin: str
 
   let body = null;
   if (view.status === "lobby") {
-    body = <Message title="You're in!" text="Look for your name on the big screen. The quiz starts when the host is ready." />;
+    body = <Message title={translateUI("You're in!")} text={sw?"Tafuta jina lako kwenye skrini kubwa. Mchezo utaanza mwenyeji akiwa tayari.":"Look for your name on the big screen. The quiz starts when the host is ready."} />;
   } else if (view.status === "question" && q) {
     if (timing.waiting > 0) {
       body = (
         <div className="text-center">
           <p className="text-sm text-muted">{label}</p>
-          <p className="mt-3 text-4xl font-extrabold text-white">Get ready</p>
+          <p className="mt-3 text-4xl font-extrabold text-white">{translateUI("Get ready")}</p>
           <p className="mt-3 text-muted">{q.text}</p>
         </div>
       );
     } else if (view.answered !== null && view.answered !== undefined) {
-      body = <Message title="Answer locked in" text="Waiting for everyone else, or for time to run out." />;
+      body = <Message title={translateUI("Answer locked in")} text={sw?"Subiri wengine wajibu au muda umalizike.":"Waiting for everyone else, or for time to run out."} />;
     } else if (timing.left <= 0) {
-      body = <Message title="Time's up" text="Let's see the answer…" />;
+      body = <Message title={translateUI("Time's up")} text={sw?"Tuangalie jibu…":"Let's see the answer…"} />;
     } else {
       body = (
         <div>
@@ -269,7 +271,7 @@ export function PlayScreen({ pin: initialPin, sw=false }: {sw?:boolean; pin: str
             {q.points === 2 ? ", double points" : ""}
           </p>
           <p className="mt-2 text-xl leading-snug font-bold text-white">{q.text}</p>
-          {q.media?.type === "video" ? <p className="mt-3 text-sm text-muted">Watch the video on the big screen</p> : <MediaView media={q.media} className="mt-3" />}
+          {q.media?.type === "video" ? <p className="mt-3 text-sm text-muted">{translateUI("Watch the video on the big screen")}</p> : <MediaView media={q.media} className="mt-3" />}
           <TimeBar fraction={timing.left / (q.time * 1000)} />
           <AnswerButtons answers={q.answers} picked={picked} locked={picked !== null} onPick={answer} />
           {error && (
@@ -289,13 +291,13 @@ export function PlayScreen({ pin: initialPin, sw=false }: {sw?:boolean; pin: str
           <div className="bg-good px-6 py-10 text-center text-studio">
             <p className="text-4xl font-extrabold">{sw?"Sahihi!":"Correct!"}</p>
             <p className="wide mt-2 font-display text-3xl font-extrabold">+{r.points.toLocaleString("en-US")}</p>
-            {view.you.streak >= 2 && <p className="mt-2 font-medium">{view.you.streak} right in a row</p>}
+            {view.you.streak >= 2 && <p className="mt-2 font-medium">{view.you.streak} {translateUI("right in a row")}</p>}
           </div>
         ) : (
           <div className="bg-bad px-6 py-10 text-center text-white">
-            <p className="text-4xl font-extrabold">{r ? "Not this time" : "No answer"}</p>
+            <p className="text-4xl font-extrabold">{r ? (sw?"Jibu si sahihi":"Not this time") : (sw?"Hakuna jibu":"No answer")}</p>
             <p className="mt-2">
-              The answer was <strong>{right}</strong>.
+              {translateUI("The answer was")} <strong>{right}</strong>.
             </p>
           </div>
         )}
@@ -308,10 +310,10 @@ export function PlayScreen({ pin: initialPin, sw=false }: {sw?:boolean; pin: str
     body = (
       <div className="text-center">
         <p className="text-sm text-muted">{sw?"Msimamo":"Leaderboard"}</p>
-        <p className="mt-3 text-4xl font-extrabold text-white">{view.you.rank === 1 ? "You're in the lead!" : `You're ${ordinal(view.you.rank)}`}</p>
+        <p className="mt-3 text-4xl font-extrabold text-white">{sw ? (view.you.rank===1?"Unaongoza!":"Nafasi ya "+view.you.rank) : view.you.rank === 1 ? "You're in the lead!" : `You're ${ordinal(view.you.rank)}`}</p>
         {ahead && (
           <p className="mt-2 text-muted">
-            {(ahead.score - view.you.score).toLocaleString("en-US")} points behind {ahead.name}
+            {(ahead.score - view.you.score).toLocaleString("en-US")} {translateUI("points behind")} {ahead.name}
           </p>
         )}
         {rankLine}
@@ -319,7 +321,7 @@ export function PlayScreen({ pin: initialPin, sw=false }: {sw?:boolean; pin: str
     );
   } else if (view.status === "finished") {
     const rows = view.leaderboard ?? [];
-    const place = view.you.rank <= 3 ? ["You won!", "Second place!", "Third place!"][view.you.rank - 1] : `You finished ${ordinal(view.you.rank)}`;
+    const place = sw ? (["Umeshinda!","Nafasi ya pili!","Nafasi ya tatu!"][view.you.rank-1] ?? "Nafasi ya "+view.you.rank) : view.you.rank <= 3 ? ["You won!", "Second place!", "Third place!"][view.you.rank - 1] : `You finished ${ordinal(view.you.rank)}`;
     storage.set(`quizotab-play-${pin}`, null);
     body = (
       <div>
@@ -332,7 +334,7 @@ export function PlayScreen({ pin: initialPin, sw=false }: {sw?:boolean; pin: str
               <span className={cn("wide font-display font-extrabold", r.rank === 1 ? "text-amber" : "text-muted")}>{r.rank}</span>
               <span className="truncate">
                 {r.name}
-                {r.rank === view.you.rank && <em className="ml-1 text-muted not-italic">(you)</em>}
+                {r.rank === view.you.rank && <em className="ml-1 text-muted not-italic">{translateUI("(you)")}</em>}
               </span>
               <span className="wide font-display font-extrabold text-white">
                 <Score key={view.index} score={r.score} gained={r.gained} showGain={view.index > 0} delay={1600} />
@@ -342,7 +344,7 @@ export function PlayScreen({ pin: initialPin, sw=false }: {sw?:boolean; pin: str
         </ol>
         <p className="mt-7 text-center">
           <ButtonLink href="/play" variant="line">
-            Play another game
+            {translateUI("Play another game")}
           </ButtonLink>
         </p>
       </div>

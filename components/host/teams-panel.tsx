@@ -1,4 +1,5 @@
 "use client";
+import {useOperationalText} from "@/components/ui/operational-language";
 
 import { Check, Pencil, Search, Trash2, X } from "lucide-react";
 import { useState } from "react";
@@ -23,6 +24,7 @@ type Props = {
 const blank = (): TeamFields => ({ name: "", category: "", members: "" });
 
 export function TeamsPanel({ teams, onAdd, onUpdate, onDelete }: Props) {
+  const translateUI=useOperationalText();
   const [query, setQuery] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<TeamFields>(blank());
@@ -54,13 +56,13 @@ export function TeamsPanel({ teams, onAdd, onUpdate, onDelete }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      {onAdd && <AddTeamForm onAdd={onAdd} label="Add team" />}
+      {onAdd && <AddTeamForm onAdd={onAdd} label={translateUI("Add team")} />}
 
       {error && <Alert type="error">{error}</Alert>}
 
       <div className="relative">
         <Search aria-hidden="true" className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search teams" aria-label="Search teams" className={cn(fieldClass, "pl-10")} />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={translateUI("Search teams")} aria-label={translateUI("Search teams")} className={cn(fieldClass, "pl-10")} />
       </div>
 
       {filtered.length === 0 && <EmptyNote>{teams.length === 0 ? "No teams yet." : "No teams match."}</EmptyNote>}
@@ -70,17 +72,17 @@ export function TeamsPanel({ teams, onAdd, onUpdate, onDelete }: Props) {
           <li key={team.id} className={cn(panelClass, "flex items-start justify-between gap-3 p-4")}>
             {editingId === team.id ? (
               <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <input value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} placeholder="Team name" aria-label="Team name" maxLength={120} className={cn(fieldClass, "h-10")} />
+                <input value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} placeholder={translateUI("Team name")} aria-label={translateUI("Team name")} maxLength={120} className={cn(fieldClass, "h-10")} />
                 <div className="grid grid-cols-2 gap-2">
-                  <input value={draft.category} onChange={(e) => setDraft((d) => ({ ...d, category: e.target.value }))} placeholder="Category" aria-label="Category" maxLength={80} className={cn(fieldClass, "h-10")} />
-                  <input value={draft.members} onChange={(e) => setDraft((d) => ({ ...d, members: e.target.value }))} placeholder="Members" aria-label="Members" maxLength={500} className={cn(fieldClass, "h-10")} />
+                  <input value={draft.category} onChange={(e) => setDraft((d) => ({ ...d, category: e.target.value }))} placeholder={translateUI("Category")} aria-label={translateUI("Category")} maxLength={80} className={cn(fieldClass, "h-10")} />
+                  <input value={draft.members} onChange={(e) => setDraft((d) => ({ ...d, members: e.target.value }))} placeholder={translateUI("Members")} aria-label={translateUI("Members")} maxLength={500} className={cn(fieldClass, "h-10")} />
                 </div>
               </div>
             ) : (
               <div className="min-w-0">
                 <p className="font-semibold text-white">{team.name}</p>
                 <p className="mt-0.5 text-sm text-muted">
-                  {team.category || "No category"} · {team.members || "—"} members · registered by {team.registeredBy || "the host"}
+                  {team.category || "No category"} · {team.members || "—"} {translateUI("members · registered by")} {team.registeredBy || "the host"}
                 </p>
               </div>
             )}
@@ -88,19 +90,19 @@ export function TeamsPanel({ teams, onAdd, onUpdate, onDelete }: Props) {
               <div className="flex shrink-0">
                 {editingId === team.id ? (
                   <>
-                    <button type="button" onClick={saveEdit} title="Save" aria-label={`Save ${team.name}`} className={cn(iconButtonClass, "text-good")}>
+                    <button type="button" onClick={saveEdit} title={translateUI("Save")} aria-label={`Save ${team.name}`} className={cn(iconButtonClass, "text-good")}>
                       <Check aria-hidden="true" className="size-4" />
                     </button>
-                    <button type="button" onClick={() => setEditingId(null)} title="Cancel" aria-label="Cancel editing" className={iconButtonClass}>
+                    <button type="button" onClick={() => setEditingId(null)} title={translateUI("Cancel")} aria-label={translateUI("Cancel editing")} className={iconButtonClass}>
                       <X aria-hidden="true" className="size-4" />
                     </button>
                   </>
                 ) : (
                   <>
-                    <button type="button" onClick={() => startEditing(team)} title="Edit" aria-label={`Edit ${team.name}`} className={iconButtonClass}>
+                    <button type="button" onClick={() => startEditing(team)} title={translateUI("Edit")} aria-label={`Edit ${team.name}`} className={iconButtonClass}>
                       <Pencil aria-hidden="true" className="size-4" />
                     </button>
-                    <button type="button" onClick={() => remove(team)} title="Remove" aria-label={`Remove ${team.name}`} className={cn(iconButtonClass, "hover:text-bad")}>
+                    <button type="button" onClick={() => remove(team)} title={translateUI("Remove")} aria-label={`Remove ${team.name}`} className={cn(iconButtonClass, "hover:text-bad")}>
                       <Trash2 aria-hidden="true" className="size-4" />
                     </button>
                   </>
@@ -116,6 +118,7 @@ export function TeamsPanel({ teams, onAdd, onUpdate, onDelete }: Props) {
 
 // Used by the host (Teams tab) and by judges (Register team tab)
 export function AddTeamForm({ onAdd, label }: { onAdd: (fields: TeamFields) => Promise<string | null>; label: string }) {
+  const translateUI=useOperationalText();
   const [fields, setFields] = useState<TeamFields>(blank());
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -137,11 +140,11 @@ export function AddTeamForm({ onAdd, label }: { onAdd: (fields: TeamFields) => P
   return (
     <form onSubmit={submit} className={cn(panelClass, "flex flex-col gap-4 p-4")}>
       {error && <Alert type="error">{error}</Alert>}
-      {saved && <Alert type="success">Team registered.</Alert>}
-      <Input label="Team name" value={fields.name} maxLength={120} onChange={(e) => setFields((f) => ({ ...f, name: e.target.value }))} placeholder="e.g. The Quiz Wizards" />
+      {saved && <Alert type="success">{translateUI("Team registered.")}</Alert>}
+      <Input label={translateUI("Team name")} value={fields.name} maxLength={120} onChange={(e) => setFields((f) => ({ ...f, name: e.target.value }))} placeholder={translateUI("e.g. The Quiz Wizards")} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input label="Category" value={fields.category} maxLength={80} onChange={(e) => setFields((f) => ({ ...f, category: e.target.value }))} placeholder="e.g. Ages 10–12" hint="Optional: an age group or school" />
-        <Input label="Members" value={fields.members} maxLength={500} onChange={(e) => setFields((f) => ({ ...f, members: e.target.value }))} placeholder="e.g. 4" hint="Optional" />
+        <Input label={translateUI("Category")} value={fields.category} maxLength={80} onChange={(e) => setFields((f) => ({ ...f, category: e.target.value }))} placeholder={translateUI("e.g. Ages 10–12")} hint={translateUI("Optional: an age group or school")} />
+        <Input label={translateUI("Members")} value={fields.members} maxLength={500} onChange={(e) => setFields((f) => ({ ...f, members: e.target.value }))} placeholder={translateUI("e.g. 4")} hint={translateUI("Optional")} />
       </div>
       <Button type="submit" size="sm" className="self-start" disabled={saving}>
         {saving ? "Saving…" : label}

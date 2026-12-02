@@ -4,7 +4,7 @@ import {readFileSync,mkdirSync} from "node:fs";
 import {join,isAbsolute} from "node:path";
 import {createRequire} from "node:module";
 const [mode,logins,out]=process.argv.slice(2);
-assert.ok(["quiz","rooms"].includes(mode) && isAbsolute(logins) && isAbsolute(out));
+assert.ok(["quiz","quiz-sw","rooms"].includes(mode) && isAbsolute(logins) && isAbsolute(out));
 const accounts=JSON.parse(readFileSync(logins,"utf8"));
 const id=accounts[0].email.match(/^owner\.([0-9a-f-]{36})@stage\.invalid$/)?.[1];
 assert.ok(id && accounts.length===5);
@@ -27,9 +27,11 @@ async function page(actor,width=390){
 }
 async function shot(p,name){
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Horizontal overflow: "+name);
-  await p.screenshot({path:join(out,name+".png"),style:"nextjs-portal{display:none!important}"});
+  await p.screenshot({path:join(out,name+(sw?"-sw":"")+".png"),style:"nextjs-portal{display:none!important}"});
 }
-const button=(p,name)=>p.getByRole("button",{name,exact:true});
+const sw=mode==="quiz-sw";
+const swLabels={"Add question":"Ongeza swali","Save quiz":"Hifadhi chemsha bongo","Host live":"Anzisha mchezo","Open the big screen":"Fungua skrini kubwa","Copy player link":"Nakili kiungo cha wachezaji","Next":"Endelea","Join":"Jiunge","Start the quiz":"Anza chemsha bongo","Show leaderboard":"Onyesha msimamo","Next question":"Swali linalofuata","Final results":"Matokeo ya mwisho"};
+const button=(p,name)=>p.getByRole("button",{name:sw?(swLabels[name]??name):name,exact:true});
 try{
   if(mode==="rooms"){
     const owner=await page(0),judge=await page(1),host=await page(3,1100),guest=await page();
@@ -37,7 +39,7 @@ try{
     await owner.getByText("Hali ya vyumba",{exact:true}).waitFor();
     await shot(owner,"organizer-mobile-sw");
     await owner.getByRole("combobox",{name:"Sehemu ya mashindano"}).selectOption("operations");
-    await owner.getByRole("button",{name:"Edit competition plan"}).waitFor();
+    await owner.getByRole("button",{name:"Hariri mpango wa mashindano"}).waitFor();
     for(const p of [judge,host]){
       await p.goto(origin+"/staff?lang=en");
       await p.locator('main a[href^="/staff/"]').first().click();
@@ -68,36 +70,38 @@ try{
     console.log("Verified mobile organizer navigation, question selection, pending exclusion and independent approval on local PostgreSQL.");
   }else{
     const owner=await page(0,1200),player=await page();
-    await owner.goto(origin+"/quiz/new");
+    await owner.goto(origin+"/quiz/new"+(sw?"?lang=sw":""));
     const name="Coastal knowledge "+Date.now().toString(36);
-    await owner.getByPlaceholder("e.g. East African Geography").fill(name);
+    await owner.getByPlaceholder(sw?"mf. Jiografia ya Afrika Mashariki":"e.g. East African Geography").fill(name);
     for(const [i,q] of ["Which ocean borders Tanzania?","Which city is on the coast?"].entries()){
       if(i)await button(owner,"Add question").click();
-      await owner.getByPlaceholder("Type the question").nth(i).fill(q);
-      await owner.getByPlaceholder("Answer 1",{exact:true}).nth(i).fill(i?"Tanga":"Indian Ocean");
-      await owner.getByPlaceholder("Answer 2",{exact:true}).nth(i).fill(i?"Dodoma":"Atlantic Ocean");
+      await owner.getByPlaceholder(sw?"Andika swali":"Type the question").nth(i).fill(q);
+      await owner.getByPlaceholder(sw?"Jibu 1":"Answer 1",{exact:true}).nth(i).fill(i?"Tanga":"Indian Ocean");
+      await owner.getByPlaceholder(sw?"Jibu 2":"Answer 2",{exact:true}).nth(i).fill(i?"Dodoma":"Atlantic Ocean");
     }
     await button(owner,"Save quiz").click();await owner.waitForURL("**/edit");
-    await owner.goto(origin+"/quiz");await owner.getByLabel("Find a quiz").fill(name);
+    await owner.goto(origin+"/quiz");await owner.getByLabel(sw?"Tafuta chemsha bongo":"Find a quiz").fill(name);
     await button(owner,"Host live").click();await button(owner,"Open the big screen").click();
     const pin=await owner.locator("[aria-label^='Game PIN']").innerText();
     await button(owner,"Copy player link").waitFor();
-    await owner.getByLabel("Move on automatically").uncheck();
+    const auto=owner.getByLabel(sw?"Endelea kiotomatiki":"Move on automatically");
+    if(await auto.isChecked()){await auto.focus();await auto.press("Space");}
+    assert.equal(await auto.isChecked(),false);
     await shot(owner,"quiz-lobby");
-    await player.goto(origin+"/play");await player.locator("[name=pin]").fill(pin.trim());
+    await player.goto(origin+"/play"+(sw?"?lang=sw":""));await player.locator("[name=pin]").fill(pin.trim());
     await button(player,"Next").click();await player.locator("[name=nick]").fill("Coastal Owls");
     await button(player,"Join").click();await button(owner,"Start the quiz").click();
     for(const [i,answer] of ["Indian Ocean","Tanga"].entries()){
       await player.getByRole("button",{name:new RegExp(answer)}).click();
-      await player.getByText("Correct!",{exact:true}).waitFor();
+      await player.getByText(sw?"Sahihi!":"Correct!",{exact:true}).waitFor();
       if(!i){
         await shot(player,"quiz-reveal");
         await button(owner,"Show leaderboard").click();
-        await owner.getByRole("heading",{name:"Leaderboard"}).waitFor();
+        await owner.getByRole("heading",{name:sw?"Msimamo":"Leaderboard"}).waitFor();
         await button(owner,"Next question").click();
       }else await button(owner,"Final results").click();
     }
-    await owner.getByRole("heading",{name:/Coastal Owls wins/}).waitFor();await shot(owner,"quiz-results");
+    await owner.getByRole("heading",{name:sw?/Coastal Owls ameshinda/:/Coastal Owls wins/}).waitFor();await shot(owner,"quiz-results");
     console.log("Verified two-question creation, PIN join, two answers, reveal, leaderboard and podium on local PostgreSQL.");
   }
 }finally{await browser.close()}

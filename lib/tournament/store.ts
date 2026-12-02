@@ -10,6 +10,7 @@ import { ApiError } from "@/lib/api";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { guestCodeKey, makeGuestCode } from "@/lib/auth/tokens";
 import { readPins, requirePilotSession } from "@/lib/db/pilot-target";
+import { roomCreationManifest } from "@/lib/db/room-creation";
 import type { Db } from "@/lib/db";
 import { guestCodes, quizGames, teams, tournamentJudges, tournamentRoomStaff, tournamentScoreEntries, tournamentScoreEvents, tournaments, tournamentState, users } from "@/lib/db/schema";
 import {
@@ -136,7 +137,7 @@ export async function createTournament(db: Db, ownerId: number, input: Tournamen
   return db.transaction(async tx=>{
     if (engine === "room_v1") {
       try {
-        const pins = readPins(JSON.parse(process.env.QUIZOTAB_PILOT_PINS ?? ""));
+        const pins = readPins(JSON.parse(roomCreationManifest() ?? ""));
         await requirePilotSession(tx, pins, pins.runtimeRole);
       } catch { return fail(409, "Only legacy tournament scoring is enabled."); }
       const guard = await tx.execute(sql`select exists(select from pg_catalog.pg_trigger t

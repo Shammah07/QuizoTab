@@ -1,4 +1,5 @@
 "use client";
+import {useOperationalText} from "@/components/ui/operational-language";
 
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -42,6 +43,7 @@ type Props = {
 };
 
 export function SettingsPanel({ config, scores, pairings, onSave }: Props) {
+  const translateUI=useOperationalText();
   const [draft, setDraft] = useState(config);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -72,20 +74,20 @@ export function SettingsPanel({ config, scores, pairings, onSave }: Props) {
   return (
     <div className="flex flex-col gap-6">
       {error && <Alert type="error">{error}</Alert>}
-      {saved && <Alert type="success">Settings saved.</Alert>}
+      {saved && <Alert type="success">{translateUI("Settings saved.")}</Alert>}
 
-      <Input label="Tournament name" value={draft.name} maxLength={120} onChange={(e) => change({ name: e.target.value })} />
+      <Input label={translateUI("Tournament name")} value={draft.name} maxLength={120} onChange={(e) => change({ name: e.target.value })} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input label="Starts" type="date" value={draft.startDate} onChange={(e) => change({ startDate: e.target.value })} />
-        <Input label="Ends" type="date" value={draft.endDate} onChange={(e) => change({ endDate: e.target.value })} />
+        <Input label={translateUI("Starts")} type="date" value={draft.startDate} onChange={(e) => change({ startDate: e.target.value })} />
+        <Input label={translateUI("Ends")} type="date" value={draft.endDate} onChange={(e) => change({ endDate: e.target.value })} />
       </div>
       <Input
-        label="Max points per round"
+        label={translateUI("Max points per round")}
         type="number"
         min={1}
         value={draft.maxScorePerRound}
         onChange={(e) => change({ maxScorePerRound: Number(e.target.value) || 1 })}
-        hint="Used for any round without its own Min and Max below"
+        hint={translateUI("Used for any round without its own Min and Max below")}
       />
 
       {canChangeFormat ? (
@@ -93,23 +95,23 @@ export function SettingsPanel({ config, scores, pairings, onSave }: Props) {
       ) : (
         <div className={cn(panelClass, "p-4")}>
           <p className="font-semibold text-white">{FORMATS[format].label}</p>
-          <p className="mt-1 text-sm text-muted">The format is fixed once scores or a draw exist.</p>
+          <p className="mt-1 text-sm text-muted">{translateUI("The format is fixed once scores or a draw exist.")}</p>
         </div>
       )}
 
       <div className="border-l-2 border-live py-1 pl-4 text-sm text-muted">
         <p>{formatSummary(draft)}</p>
-        {format === "championship" && <p className="mt-1">Pairing: fold method · Conflict avoidance: one-up-one-down</p>}
+        {format === "championship" && <p className="mt-1">{translateUI("Pairing: fold method · Conflict avoidance: one-up-one-down")}</p>}
       </div>
 
       <div>
-        <Eyebrow>Rounds</Eyebrow>
-        <p className="mt-1 mb-4 text-sm text-muted">Min and Max set the points a team can get in each round. Judges can&apos;t enter a score outside them.</p>
+        <Eyebrow>{translateUI("Rounds")}</Eyebrow>
+        <p className="mt-1 mb-4 text-sm text-muted">{translateUI("Min and Max set the points a team can get in each round. Judges can't enter a score outside them.")}</p>
         <RoundsEditor config={draft} scores={scores} onChange={setDraft} />
       </div>
 
       <Button onClick={save} disabled={saving}>
-        {saving ? "Saving…" : "Save settings"}
+        {translateUI(saving ? "Saving…" : "Save settings")}
       </Button>
     </div>
   );
@@ -117,9 +119,10 @@ export function SettingsPanel({ config, scores, pairings, onSave }: Props) {
 
 // The four event formats as cards; the chosen one explains how it runs
 export function FormatPicker({ value, onChange }: { value: Format; onChange: (format: Format) => void }) {
+  const translateUI=useOperationalText();
   return (
-    <Field label="Event format">
-      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Event format">
+    <Field label={translateUI("Event format")}>
+      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={translateUI("Event format")}>
         {FORMAT_KEYS.map((key) => {
           const on = value === key;
           return (
@@ -144,6 +147,7 @@ export function FormatPicker({ value, onChange }: { value: Format; onChange: (fo
 
 // Add, remove and rename rounds. A round that already has scores can be renamed but not removed.
 export function RoundsEditor({ config, scores, onChange }: { config: TournamentConfig; scores: Score[]; onChange: (config: TournamentConfig) => void }) {
+  const translateUI=useOperationalText();
   const format = formatOf(config);
   const scored = new Set(scores.map((score) => score.roundId));
   const rounds = config.rounds;
@@ -182,21 +186,21 @@ export function RoundsEditor({ config, scores, onChange }: { config: TournamentC
     <div className="flex flex-col gap-3">
       {format === "championship" && (
         <div className={cn(panelClass, "grid gap-4 p-4 sm:grid-cols-2")}>
-          <Field label="Preliminary matches">
+          <Field label={translateUI("Preliminary matches")}>
             <div className="flex items-center gap-2">
-              <Button variant="line" size="sm" aria-label="Remove the last match" disabled={matches.length <= 1 || lastMatchRounds.some((r) => scored.has(r.id))} onClick={() => removeBlock(lastMatchRounds)}>
+              <Button variant="line" size="sm" aria-label={translateUI("Remove the last match")} disabled={matches.length <= 1 || lastMatchRounds.some((r) => scored.has(r.id))} onClick={() => removeBlock(lastMatchRounds)}>
                 −
               </Button>
               <span className="w-8 text-center font-mono text-lg font-bold text-white">{matches.length}</span>
-              <Button variant="line" size="sm" aria-label="Add a match" disabled={matches.length >= 6} onClick={() => addBlock("preliminary", `Match ${matches.length + 1}`, lastMatchRounds)}>
+              <Button variant="line" size="sm" aria-label={translateUI("Add a match")} disabled={matches.length >= 6} onClick={() => addBlock("preliminary", `Match ${matches.length + 1}`, lastMatchRounds)}>
                 +
               </Button>
             </div>
           </Field>
-          <Select label="Teams that qualify" value={config.qualificationCount || 8} onChange={(e) => setQualify(Number(e.target.value))}>
+          <Select label={translateUI("Teams that qualify")} value={config.qualificationCount || 8} onChange={(e) => setQualify(Number(e.target.value))}>
             {QUALIFY_OPTIONS.map((q) => (
               <option key={q} value={q}>
-                Top {q} → {STAGE_LABELS[firstKnockoutStage(q)]}
+                {translateUI("Top")} {q} → {STAGE_LABELS[firstKnockoutStage(q)]}
               </option>
             ))}
           </Select>
@@ -206,14 +210,14 @@ export function RoundsEditor({ config, scores, onChange }: { config: TournamentC
       {format === "league" && (
         <div className={cn(panelClass, "flex flex-wrap items-center justify-between gap-3 p-4")}>
           <span className="text-sm text-white">
-            {weeks.length} week{weeks.length === 1 ? "" : "s"}
+            {weeks.length} {translateUI("week")}{weeks.length === 1 ? "" : "s"}
           </span>
           <div className="flex gap-2">
             <Button variant="line" size="sm" disabled={weeks.length <= 1 || lastWeekRounds.some((r) => scored.has(r.id))} onClick={() => removeBlock(lastWeekRounds)}>
-              Remove last week
+              {translateUI("Remove last week")}
             </Button>
             <Button variant="line" size="sm" onClick={() => addBlock("league", `Week ${weeks.length + 1}`, lastWeekRounds)}>
-              Add a week
+              {translateUI("Add a week")}
             </Button>
           </div>
         </div>
@@ -228,13 +232,13 @@ export function RoundsEditor({ config, scores, onChange }: { config: TournamentC
               const bad = range.min > range.max;
               return (
                 <div key={round.id} className="flex flex-wrap items-center gap-2">
-                  <input value={round.name} aria-label="Round name" maxLength={120} onChange={(e) => setRounds(rounds.map((r) => (r.id === round.id ? { ...r, name: e.target.value } : r)))} className={cn(fieldClass, "h-10 min-w-[180px] flex-1 text-sm")} />
+                  <input value={round.name} aria-label={translateUI("Round name")} maxLength={120} onChange={(e) => setRounds(rounds.map((r) => (r.id === round.id ? { ...r, name: e.target.value } : r)))} className={cn(fieldClass, "h-10 min-w-[180px] flex-1 text-sm")} />
                   <label className="flex items-center gap-1.5 text-xs font-semibold text-muted">
-                    Min
+                    {translateUI("Min")}
                     <input type="number" min={0} value={round.minPoints ?? ""} placeholder="0" aria-label={`Minimum points for ${round.name}`} onChange={(e) => setPoints(round.id, "minPoints", e.target.value)} className={cn(pointsInput, bad && "border-bad")} />
                   </label>
                   <label className="flex items-center gap-1.5 text-xs font-semibold text-muted">
-                    Max
+                    {translateUI("Max")}
                     <input type="number" min={1} value={round.maxPoints ?? ""} placeholder={String(config.maxScorePerRound || 100)} aria-label={`Maximum points for ${round.name}`} onChange={(e) => setPoints(round.id, "maxPoints", e.target.value)} className={cn(pointsInput, bad && "border-bad")} />
                   </label>
                   <button
@@ -252,7 +256,7 @@ export function RoundsEditor({ config, scores, onChange }: { config: TournamentC
             })}
           </div>
           <button type="button" onClick={() => insertAfter(group.items[group.items.length - 1], [{ id: uid(), stage: group.items[0].stage, match: group.items[0].match, name: `Round ${group.items.length + 1}` }])} className="mt-3 cursor-pointer text-sm font-semibold text-live hover:underline">
-            + Add round
+            {translateUI("+ Add round")}
           </button>
         </div>
       ))}

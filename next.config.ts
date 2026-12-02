@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   ...(process.env.QT_VISUAL_PORT && process.env.NODE_ENV === "development" && !process.env.VERCEL ? {
-    turbopack: { resolveAlias: { "@/lib/db": "./scripts/visual-database.ts" } },
+    ...(process.env.QT_VISUAL_CREATOR_ID ? {distDir:".next-organizer"} : {}),
+    turbopack: { resolveAlias: { "@/lib/db": "./scripts/visual-database.ts", "@/lib/db/room-creation":"./scripts/visual-room-creation.ts" } },
   } : {}),
   // Old PHP addresses people may have bookmarked or shared keep working
   async redirects() {

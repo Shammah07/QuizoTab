@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CreateTournament } from "@/components/host/create-tournament";
 import { HostFrame } from "@/components/host/frame";
+import { offerRoomCreation } from "@/lib/db/room-creation";
+import { getLang } from "@/lib/i18n";
 import { getSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { ownTournament, readState } from "@/lib/tournament/store";
@@ -20,7 +22,7 @@ export default async function NewTournamentPage({ searchParams }: PageProps<"/ho
 
   return (
     <HostFrame>
-      <CreateTournament template={template} templateName={source?.name} />
+      <CreateTournament lang={await getLang()} offerRoom={offerRoomCreation(session.userId)} template={template} templateName={source?.name} />
     </HostFrame>
   );
 }

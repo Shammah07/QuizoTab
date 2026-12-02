@@ -263,7 +263,7 @@ export function Dashboard({ lang, initial, initialTab, audienceUrl, judgeUrl }: 
 
       {shownTab === "draw" && usesDraw && <PairingsPanel lang={lang} onManageTeams={() => setTab("teams")} config={config} teams={teams} scores={view.roomAwards ?? scores.filter(s => s.approved)} fixtureResults={view.fixtureResults} pairings={view.pairings} rooms={view.rooms} judges={view.judges} onPairingsChange={(pairings) => patch({ pairings })} onConfigChange={(next) => patch({ config: next })} />}
 
-      {shownTab === "rooms" && <RoomsPanel endpoint={`${base}/rooms`} judges={view.judges} onSaved={load} />}
+      {shownTab === "rooms" && <RoomsPanel lang={lang} roomScoring={view.roomAwards!==null} endpoint={`${base}/rooms`} judges={view.judges} onSaved={load} />}
 
       {shownTab === "operations" && <RoomOperationsPanel endpoint={base+"/operations"} adjudication={base+"/adjudication"}/>}
 

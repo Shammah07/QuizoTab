@@ -58,15 +58,15 @@ export function Spectator({ initial, accessKey, section, room, lang = "en" }: { 
     </nav>}
     {view.contexts.length > 0 && <p>{view.contexts.join(" · ")}</p>}
     {section === "standings" && <>
-      <p>{sw?"Alama rasmi zilisasishwa":"Last official score update"} · {view.updatedAt ? new Date(view.updatedAt).toISOString().replace("T"," ").replace(/\.\d+Z$/," UTC") : "Unavailable"}</p>
+      <p>{sw?"Alama rasmi zilisasishwa":"Last official score update"} · {view.updatedAt ? new Date(view.updatedAt).toISOString().replace("T"," ").replace(/\.\d+Z$/," UTC") : (sw?"Haipatikani":"Unavailable")}</p>
       <input aria-label={sw?"Tafuta timu":"Search teams"} placeholder={sw?"Tafuta timu au shule":"Search teams or schools"} className={fieldClass} value={search} onChange={e => setSearch(e.target.value)} />
-      {view.tables.length > 1 && <div className="flex gap-4">{view.tables.map((t,i) => <button key={t.label} aria-pressed={selected===i} onClick={() => setSelected(i)}>{t.label}</button>)}</div>}
-      <ol className="space-y-2">{rows.map(r => <li key={r.rank} className={panelClass}><details className="p-3"><summary>{r.rank}. {r.name} {r.schoolOrCategory && " · "+r.schoolOrCategory} · {r.total} points</summary>
+      {view.tables.length > 1 && <div className="flex flex-wrap gap-3 [&_button]:min-h-11">{view.tables.map((t,i) => <button key={t.label} aria-pressed={selected===i} onClick={() => setSelected(i)}>{sw ? ({"Break rounds":"Hatua za mtoano","Preliminary rounds":"Raundi za awali","Standings":"Msimamo"}[t.label] ?? t.label) : t.label}</button>)}</div>}
+      <ol className="space-y-2">{rows.map(r => <li key={r.rank} className={panelClass}><details className="p-3"><summary>{r.rank}. {r.name} {r.schoolOrCategory && " · "+r.schoolOrCategory} · {r.total} {sw?"alama":"points"}</summary>
         {r.rounds.map((round,i) => <p key={i}>{round.name} · {round.points ?? "—"}</p>)}</details></li>)}</ol>
       {rows.length ? <CopyButton label={sw?"Nakili msimamo":"Copy standings"} text={[view.title,...rows.map(r => r.rank+". "+r.name+" · "+r.total)].join("\n")} /> : <p>{search ? <button className="min-h-11 underline" onClick={()=>setSearch("")}>{sw?"Hakuna timu iliyopatikana. Futa utafutaji":"No matching teams. Clear search"}</button> : sw?"Hakuna timu bado.":"No teams to show."}</p>}
     </>}
     {section === "draw" && !view.fixtures.length && <p>{sw?"Mratibu bado hajatoa ratiba.":"The host has not released a draw yet."}</p>}
     {view.fixtures.map((f,i) => <article key={i} className={panelClass}><div className="p-3"><h2>{f.stage} · {f.label}</h2><p>{f.a ?? "Bye"} vs {f.b ?? "Bye"}</p>
-      {f.room && <p>{f.room}</p>}{f.winner && <p>Winner · {f.winner}</p>}</div></article>)}
+      {f.room && <p>{f.room}</p>}{f.winner && <p>{sw?"Mshindi":"Winner"} · {f.winner}</p>}</div></article>)}
   </div>;
 }

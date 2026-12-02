@@ -1,4 +1,5 @@
 "use client";
+import {useOperationalText} from "@/components/ui/operational-language";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api as request } from "@/components/quiz/api";
@@ -17,6 +18,7 @@ function api<T extends object>(path: string, options: {body?: unknown} = {}) {
 }
 
 export function RoomWorkspace({base,role,userId,lang="en"}:{lang?:"en"|"sw";base:string;role:"judge"|"room_host";userId:number}) {
+  const translateUI=useOperationalText();
   const sw=lang==="sw";
   const [selection,select] = useState("");
   const [view,setView] = useState<View|null>(null);
@@ -98,16 +100,16 @@ export function RoomWorkspace({base,role,userId,lang="en"}:{lang?:"en"|"sw";base
   return <div className="space-y-5 [&_section]:rounded-xl [&_section]:border [&_section]:border-line [&_section]:bg-panel [&_section]:p-4 [&_button]:min-h-11 [&_input]:min-h-11 [&_select]:min-h-11 [&_label]:block [&_select]:block [&_select]:w-full [&_input]:block [&_input]:w-full [&_input]:rounded [&_input]:border [&_input]:p-2 [&_select]:rounded [&_select]:p-2 [&_select]:bg-white [&_select]:text-black [&_button]:rounded [&_button]:border [&_button]:px-4 [&_button]:py-2 [&_button:disabled]:opacity-50">
     <Link className="font-semibold text-live underline" href="/staff">{sw?"Vyumba vyangu":"My room assignments"}</Link>
     <h1 className="text-3xl font-bold">{view?.room.room ?? "Room workspace"}</h1>
-    {view && <p>{view.room.tournament} · {role==="judge" ? "Judge" : "Room host"} · {view.room.status}</p>}
+    {view && <p>{view.room.tournament} · {translateUI(role==="judge" ? "Judge" : "Room host")} · {translateUI(view.room.status)}</p>}
     <button type="button" disabled={busy} onClick={()=>void refresh()}>{sw?"Onyesha hali ya sasa":"Refresh room"}</button>
-    <div role="status">{busy ? (sw?"Inahifadhi na kuhakiki…":"Saving and checking server state…") : message==="Saved." && sw ? "Imehifadhiwa." : message}</div>
-    {error && <p role="alert">{error}</p>}
-    {!view && !error && <p>Loading assigned room…</p>}
+    <div role="status">{busy ? (sw?"Inahifadhi na kuhakiki…":"Saving and checking server state…") : translateUI(message)}</div>
+    {error && <p role="alert">{translateUI(error)}</p>}
+    {!view && !error && <p>{translateUI("Loading assigned room…")}</p>}
     {view && <>
       {view.room.status!=="active" && <p role="status">{sw?"Mashindano hayapo katika hali ya kupokea alama.":"This tournament is closed to score changes."}</p>}
       {view.room.contexts.length ? <label>{sw?"Mechi iliyotolewa":"Released competition"}<select value={view.contextId} disabled={busy} onChange={e=>{requests.invalidate();select(e.target.value);setView(null);setMessage("");}}>
         {view.room.contexts.map(x=><option key={x.id} value={x.id}>{x.label} · {x.teams.map(t=>t.name).join(" / ")}{x.completed ? " · Complete" : ""}</option>)}</select></label>
-        : <p>No competition has been released to this room.</p>}
+        : <p>{translateUI("No competition has been released to this room.")}</p>}
       {role==="judge" && c && <JudgeQuestionForm busy={busy} sw={sw} key={c.id} context={c} history={view.room.history} send={send} disabled={busy || view.room.status!=="active"}/>}
       {role==="room_host" && <>
         <h2 className="text-xl font-bold">{sw?"Alama zinazosubiri uhakiki":"Pending room reviews"} <span className="font-mono text-muted">({view.queue.length})</span></h2>
@@ -124,7 +126,7 @@ export function RoomWorkspace({base,role,userId,lang="en"}:{lang?:"en"|"sw";base
           <fieldset disabled={busy || s.judgeUserId===userId || view.room.status!=="active"} className="space-y-2">
             <label>{sw?"Sababu ya kukataa":"Reason for rejection"}<input name="reason" minLength={3} maxLength={1000} required/></label>
             <button type="submit" value="approve" disabled={s.adjudication?.approval} formNoValidate className="bg-live font-bold text-white">{sw?"Idhinisha":"Approve"}</button> <button type="submit" value="reject" disabled={s.adjudication?.rejection}>{sw?"Kataa":"Reject"}</button>
-          </fieldset>{s.judgeUserId===userId && <p>Another room host must review this score.</p>}
+          </fieldset>{s.judgeUserId===userId && <p>{translateUI("Another room host must review this score.")}</p>}
         </form>)}
         {!!view.room.recentReviews?.length && <details className="rounded-xl border border-line bg-panel px-4">
           <summary className="min-h-11 cursor-pointer py-3 font-semibold">{sw?"Alama zilizohakikiwa hivi karibuni":"Recently reviewed scores"}</summary>
@@ -134,13 +136,13 @@ export function RoomWorkspace({base,role,userId,lang="en"}:{lang?:"en"|"sw";base
             <small>{sw ? ({approved:"Imeidhinishwa",rejected:"Imekataliwa",superseded:"Imebadilishwa"}[r.status as "approved"|"rejected"|"superseded"]) : r.status} · {sw?"Toleo":"Revision"} {r.revision}</small>
           </li>)}</ol>
         </details>}
-        {view.room.standings.map(table=><section key={table.label}><h2 className="text-xl font-bold">{table.label}</h2><ol>{table.rows.map(t=><li key={t.id}>{t.name} · {t.total} points</li>)}</ol></section>)}
+        {view.room.standings.map(table=><section key={table.label}><h2 className="text-xl font-bold">{table.label}</h2><ol>{table.rows.map(t=><li key={t.id}>{t.name} · {t.total} {translateUI("points")}</li>)}</ol></section>)}
         {c && preview && coverage && <section className="space-y-2"><h2 className="text-xl font-bold">{sw?"Kufunga mechi":"Fixture completion"}</h2>
-          <p>{preview.completed ? "Complete" : "Open"} · {coverage.approved}/{coverage.required} required answers approved</p>
-          <p>{coverage.pendingScores} pending original submissions · {coverage.pendingRevisions} pending revisions</p>
-          {coverage.missingCount>0 && <details><summary>{coverage.missingCount} missing answers{coverage.missingCount>40 && " (first 40 shown)"}</summary><ul>{coverage.missing.map((m,i)=><li key={i}>{m}</li>)}</ul></details>}
-          {preview.blocker && <p>{preview.blocker}</p>}
-          <button disabled={busy || !!preview.blocker} onClick={()=>void send("completion",{contextId:c.id,configRevision:preview.configRevision,lifecycleRevision:preview.lifecycleRevision})}>Complete {c.label}</button>
+          <p>{translateUI(preview.completed ? "Completed" : "Open")} · {coverage.approved}/{coverage.required} {translateUI("required answers approved")}</p>
+          <p>{coverage.pendingScores} {translateUI("pending original submissions ·")} {coverage.pendingRevisions} {translateUI("pending revisions")}</p>
+          {coverage.missingCount>0 && <details><summary>{coverage.missingCount} {translateUI("missing answers")}{coverage.missingCount>40 && " (first 40 shown)"}</summary><ul>{coverage.missing.map((m,i)=><li key={i}>{m}</li>)}</ul></details>}
+          {preview.blocker && <p>{translateUI(preview.blocker)}</p>}
+          <button disabled={busy || !!preview.blocker} onClick={()=>void send("completion",{contextId:c.id,configRevision:preview.configRevision,lifecycleRevision:preview.lifecycleRevision})}>{translateUI("Complete")} {c.label}</button>
         </section>}
       </>}
     </>}

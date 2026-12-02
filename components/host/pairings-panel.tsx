@@ -1,4 +1,5 @@
 "use client";
+import {useOperationalText} from "@/components/ui/operational-language";
 
 import { Shuffle, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -51,6 +52,7 @@ type Props = {
 type Section = { stage: Stage; matchLabel: string | null; label: string; ready: boolean; note: string; generate: () => Pairing[] };
 
 export function PairingsPanel({ lang, onManageTeams, config, teams, scores, fixtureResults, pairings, rooms, judges, onPairingsChange, onConfigChange }: Props) {
+  const translateUI=useOperationalText();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const format = formatOf(config);
@@ -156,11 +158,11 @@ export function PairingsPanel({ lang, onManageTeams, config, teams, scores, fixt
       {pairings.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 border border-bad/40 bg-bad/5 p-4">
           <div>
-            <p className="font-semibold text-white">Drew the wrong pairings?</p>
-            <p className="mt-1 text-sm text-muted">Clears every pairing in every stage so you can redraw from scratch. Teams and scores are kept.</p>
+            <p className="font-semibold text-white">{translateUI("Drew the wrong pairings?")}</p>
+            <p className="mt-1 text-sm text-muted">{translateUI("Clears every pairing in every stage so you can redraw from scratch. Teams and scores are kept.")}</p>
           </div>
-          <ConfirmButton confirmLabel="Click again to clear the whole draw" onConfirm={() => save([])}>
-            Reset draw
+          <ConfirmButton confirmLabel={translateUI("Click again to clear the whole draw")} onConfirm={() => save([])}>
+            {translateUI("Reset draw")}
           </ConfirmButton>
         </div>
       )}
@@ -171,24 +173,24 @@ export function PairingsPanel({ lang, onManageTeams, config, teams, scores, fixt
         return (
           <section key={section.label} className={cn(panelClass, "p-4")}>
             <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-lg font-bold text-white [font-stretch:100%]">{section.label}</h3>
+              <h3 className="text-lg font-bold text-white [font-stretch:100%]">{translateUI(section.label)}</h3>
               <div className="flex flex-wrap gap-2">
                 {rows.length > 0 && (
                   <Button variant={released ? "neon" : "line"} size="sm" onClick={() => setReleased(section, !released)}>
-                    {released ? "Released · hide" : "Release to the audience"}
+                    {translateUI(released ? "Released · hide" : "Release to the audience")}
                   </Button>
                 )}
                 <Button variant="line" size="sm" onClick={() => regenerate(section)} disabled={!section.ready || busy === section.label}>
-                  <Shuffle aria-hidden="true" className="mr-2 size-4" /> {rows.length ? "Regenerate" : "Generate"}
+                  <Shuffle aria-hidden="true" className="mr-2 size-4" /> {translateUI(rows.length ? "Regenerate" : "Generate")}
                 </Button>
               </div>
             </div>
             <p className="mb-3 text-sm text-muted">{section.note}</p>
 
             {!section.ready ? (
-              <p className="text-sm text-muted">Waiting on the previous stage.</p>
+              <p className="text-sm text-muted">{translateUI("Waiting on the previous stage.")}</p>
             ) : rows.length === 0 ? (
-              <p className="text-sm text-muted">Not generated yet.</p>
+              <p className="text-sm text-muted">{translateUI("Not generated yet.")}</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {rows.map((p) => {
@@ -204,32 +206,32 @@ export function PairingsPanel({ lang, onManageTeams, config, teams, scores, fixt
                   return (
                     <li key={p.id} className="border border-line bg-white/[0.03] p-3">
                       <div className="flex items-center gap-2">
-                        <select value={p.teamAId ?? ""} aria-label="First team" onChange={(e) => updateTeam(p, "teamAId", e.target.value || null)} className={cn(fieldClass, "h-10 min-w-0 flex-1 text-sm", detail.winnerId && detail.winnerId === p.teamAId && "border-good")}>
-                          <option value="">Bye</option>
+                        <select value={p.teamAId ?? ""} aria-label={translateUI("First team")} onChange={(e) => updateTeam(p, "teamAId", e.target.value || null)} className={cn(fieldClass, "h-10 min-w-0 flex-1 text-sm", detail.winnerId && detail.winnerId === p.teamAId && "border-good")}>
+                          <option value="">{translateUI("Bye")}</option>
                           {teams.map(option)}
                         </select>
-                        <span className="text-xs text-muted">vs</span>
-                        <select value={p.teamBId ?? ""} aria-label="Second team" onChange={(e) => updateTeam(p, "teamBId", e.target.value || null)} className={cn(fieldClass, "h-10 min-w-0 flex-1 text-sm", detail.winnerId && detail.winnerId === p.teamBId && "border-good")}>
-                          <option value="">Bye</option>
+                        <span className="text-xs text-muted">{translateUI("vs")}</span>
+                        <select value={p.teamBId ?? ""} aria-label={translateUI("Second team")} onChange={(e) => updateTeam(p, "teamBId", e.target.value || null)} className={cn(fieldClass, "h-10 min-w-0 flex-1 text-sm", detail.winnerId && detail.winnerId === p.teamBId && "border-good")}>
+                          <option value="">{translateUI("Bye")}</option>
                           {teams.map(option)}
                         </select>
-                        <button type="button" onClick={() => save(pairings.filter((item) => item.id !== p.id))} title="Delete this matchup" aria-label={`Delete ${p.matchLabel ?? "matchup"}`} className={cn(iconButtonClass, "hover:text-bad")}>
+                        <button type="button" onClick={() => save(pairings.filter((item) => item.id !== p.id))} title={translateUI("Delete this matchup")} aria-label={`Delete ${p.matchLabel ?? "matchup"}`} className={cn(iconButtonClass, "hover:text-bad")}>
                           <Trash2 aria-hidden="true" className="size-4" />
                         </button>
                       </div>
                       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                         <span className="font-mono text-muted">{p.matchLabel}</span>
-                        <span className={p.released ? "text-good" : "text-muted"}>{p.released ? "Released" : "Private draw"}</span>
-                        {detail.winnerId && <span className="text-good">Winner: {teamName(detail.winnerId)}</span>}
+                        <span className={p.released ? "text-good" : "text-muted"}>{translateUI(p.released ? "Released" : "Private draw")}</span>
+                        {detail.winnerId && <span className="text-good">{translateUI("Winner:")} {teamName(detail.winnerId)}</span>}
                         {detail.viaTiebreak && (
                           <button type="button" onClick={() => patch(p.id, { tiebreakWinnerId: null })} className="cursor-pointer text-muted underline">
-                            Decided by tiebreaker · clear
+                            {translateUI("Decided by tiebreaker · clear")}
                           </button>
                         )}
                       </div>
                       {rooms.length > 0 && (
-                        <select value={p.roomId ?? ""} aria-label="Room" onChange={(e) => patch(p.id, { roomId: e.target.value || null })} className={cn(fieldClass, "mt-2 h-10 text-sm")}>
-                          <option value="">No room assigned</option>
+                        <select value={p.roomId ?? ""} aria-label={translateUI("Room")} onChange={(e) => patch(p.id, { roomId: e.target.value || null })} className={cn(fieldClass, "mt-2 h-10 text-sm")}>
+                          <option value="">{translateUI("No room assigned")}</option>
                           {rooms.map((room) => (
                             <option key={room.id} value={room.id}>
                               {roomLabel(room)}
@@ -239,13 +241,13 @@ export function PairingsPanel({ lang, onManageTeams, config, teams, scores, fixt
                       )}
                       {tied && (
                         <div className="mt-2 border border-amber/50 bg-amber/10 p-3">
-                          <p className="mb-2 text-sm font-semibold text-amber">Tied on points. Run the Category of Choice tiebreaker, then record the winner.</p>
+                          <p className="mb-2 text-sm font-semibold text-amber">{translateUI("Tied on points. Run the Category of Choice tiebreaker, then record the winner.")}</p>
                           <div className="flex flex-wrap gap-2">
                             <Button variant="line" size="sm" onClick={() => patch(p.id, { tiebreakWinnerId: p.teamAId })}>
-                              {teamName(p.teamAId)} wins
+                              {teamName(p.teamAId)} {translateUI("wins")}
                             </Button>
                             <Button variant="line" size="sm" onClick={() => patch(p.id, { tiebreakWinnerId: p.teamBId })}>
-                              {teamName(p.teamBId)} wins
+                              {teamName(p.teamBId)} {translateUI("wins")}
                             </Button>
                           </div>
                         </div>

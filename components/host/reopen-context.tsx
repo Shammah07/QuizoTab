@@ -1,10 +1,12 @@
 "use client";
+import {useOperationalText} from "@/components/ui/operational-language";
 import { useRef, useState } from "react";
 import { api } from "@/components/quiz/api";
 import { Button } from "@/components/ui/button";
 
 type Preview={contextId:string;configRevision:string;lifecycleRevision:number;completed:boolean;blocker:string|null};
 export function ReopenContext({endpoint,contextId,label,refresh}:{endpoint:string;contextId:string;label:string;refresh:()=>Promise<void>}) {
+  const translateUI=useOperationalText();
   const [preview,setPreview]=useState<Preview|null>(null);
   const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false);
@@ -20,7 +22,7 @@ export function ReopenContext({endpoint,contextId,label,refresh}:{endpoint:strin
     try {await work();} finally {lock.current=false;setBusy(false);}
   }
   return <div className="my-2 space-y-2">
-    <Button size="sm" variant="line" disabled={busy} onClick={()=>void run(review)}>Review reopening</Button>
+    <Button size="sm" variant="line" disabled={busy} onClick={()=>void run(review)}>{translateUI("Review reopening")}</Button>
     {message && <p role="status">{message}</p>}
     {preview && <form key={preview.configRevision+":"+preview.lifecycleRevision} onSubmit={e=>{
       e.preventDefault();
@@ -36,8 +38,8 @@ export function ReopenContext({endpoint,contextId,label,refresh}:{endpoint:strin
     }}>
       <p>{label} · {preview.completed?"Completed":"Open"}</p>
       {preview.blocker ? <p>{preview.blocker}</p> : preview.completed && <>
-        <label>Reopening reason <input required minLength={3} maxLength={1000} name="reason" disabled={busy}/></label>{" "}
-        <Button size="sm" type="submit" disabled={busy}>Reopen {label}</Button></>}
+        <label>{translateUI("Reopening reason")} <input required minLength={3} maxLength={1000} name="reason" disabled={busy}/></label>{" "}
+        <Button size="sm" type="submit" disabled={busy}>{translateUI("Reopen")} {label}</Button></>}
     </form>}
   </div>;
 }

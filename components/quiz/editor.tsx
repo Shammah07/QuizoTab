@@ -1,4 +1,5 @@
 "use client";
+import {useOperationalText} from "@/components/ui/operational-language";
 
 import { ArrowDown, ArrowUp, Copy, X } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -31,6 +32,7 @@ const fieldClass = "w-full border border-line bg-white/5 px-3 text-base text-tex
 const iconButton = "grid size-11 cursor-pointer place-items-center text-muted transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30";
 
 export function QuizEditor({ quizId: initialId, sw=false }: { sw?:boolean; quizId: number | null }) {
+  const translateUI=useOperationalText();
   const router = useRouter();
   const [quizId, setQuizId] = useState(initialId);
   const [title, setTitle] = useState("");
@@ -156,7 +158,7 @@ export function QuizEditor({ quizId: initialId, sw=false }: { sw?:boolean; quizI
         id="quizTitle"
         value={title}
         maxLength={120}
-        placeholder="e.g. East African Geography"
+        placeholder={translateUI("e.g. East African Geography")}
         onChange={(e) => {
           setTitle(e.target.value);
           changed();
@@ -167,12 +169,12 @@ export function QuizEditor({ quizId: initialId, sw=false }: { sw?:boolean; quizI
       <div className="mt-8 grid gap-5 border border-line bg-panel p-5 sm:grid-cols-2">
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium">
-            Short description <span className="text-muted">(optional)</span>
+            {translateUI("Short description")} <span className="text-muted">{translateUI("(optional)")}</span>
           </span>
           <input
             value={description}
             maxLength={200}
-            placeholder="What is this quiz about?"
+            placeholder={translateUI("What is this quiz about?")}
             onChange={(e) => {
               setDescription(e.target.value);
               changed();
@@ -182,7 +184,7 @@ export function QuizEditor({ quizId: initialId, sw=false }: { sw?:boolean; quizI
         </label>
         <div>
           <label className="block">
-            <span className="mb-1.5 block text-sm font-medium">Category</span>
+            <span className="mb-1.5 block text-sm font-medium">{translateUI("Category")}</span>
             <select
               value={category}
               onChange={(e) => {
@@ -191,14 +193,14 @@ export function QuizEditor({ quizId: initialId, sw=false }: { sw?:boolean; quizI
               }}
               className={cn(fieldClass, "h-12")}
             >
-              <option value="">Choose a category</option>
+              <option value="">{translateUI("Choose a category")}</option>
               {builtIn.map(([id, label]) => (
                 <option key={id} value={id}>
                   {label}
                 </option>
               ))}
               {added.length > 0 && (
-                <optgroup label="Added by hosts">
+                <optgroup label={translateUI("Added by hosts")}>
                   {added.map(([id, label]) => (
                     <option key={id} value={id}>
                       {label}
@@ -206,7 +208,7 @@ export function QuizEditor({ quizId: initialId, sw=false }: { sw?:boolean; quizI
                   ))}
                 </optgroup>
               )}
-              <option value={NEW_CATEGORY}>+ Add a new category</option>
+              <option value={NEW_CATEGORY}>{translateUI("+ Add a new category")}</option>
             </select>
           </label>
           {category === NEW_CATEGORY && (
@@ -214,8 +216,8 @@ export function QuizEditor({ quizId: initialId, sw=false }: { sw?:boolean; quizI
               autoFocus
               value={newCategory}
               maxLength={30}
-              placeholder="Name your category, e.g. Swahili proverbs"
-              aria-label="New category name"
+              placeholder={translateUI("Name your category, e.g. Swahili proverbs")}
+              aria-label={translateUI("New category name")}
               onChange={(e) => {
                 setNewCategory(e.target.value);
                 changed();
@@ -235,8 +237,8 @@ export function QuizEditor({ quizId: initialId, sw=false }: { sw?:boolean; quizI
             className="mt-1 size-4 accent-live"
           />
           <span className="text-sm text-muted">
-            <strong className="block text-white">Let anyone play this quiz</strong>
-            It appears under Play on QuizoTab. Anyone can play it on their own, and it runs by itself with a timer and a leaderboard. You can still host it live.
+            <strong className="block text-white">{translateUI("Let anyone play this quiz")}</strong>
+            {translateUI("It appears under Play on QuizoTab. Anyone can play it on their own, and it runs by itself with a timer and a leaderboard. You can still host it live.")}
           </span>
         </label>
       </div>
@@ -268,7 +270,7 @@ export function QuizEditor({ quizId: initialId, sw=false }: { sw?:boolean; quizI
                 rows={2}
                 id={"quiz-question-"+i}
                 aria-label={(sw?"Swali ":"Question ")+(i+1)}
-                placeholder="Type the question"
+                placeholder={translateUI("Type the question")}
                 onChange={(e) => edit(i, { text: e.target.value })}
                 className={cn(fieldClass, "min-h-[72px] resize-y py-3 text-lg font-medium")}
               />
@@ -277,7 +279,7 @@ export function QuizEditor({ quizId: initialId, sw=false }: { sw?:boolean; quizI
                 <div className="mt-4">
                   <MediaView media={q.media} className="max-w-sm" />
                   <Button variant="line" size="sm" className="mt-2" onClick={() => edit(i, { media: null })}>
-                    Remove {q.media.type === "video" ? "video" : "picture"}
+                    {translateUI("Remove")} {q.media.type === "video" ? "video" : "picture"}
                   </Button>
                 </div>
               )}
@@ -290,29 +292,29 @@ export function QuizEditor({ quizId: initialId, sw=false }: { sw?:boolean; quizI
                       type="text"
                       value={text}
                       maxLength={90}
-                      placeholder={`Answer ${a + 1}${a > 1 ? " (optional)" : ""}`}
+                      placeholder={`${sw?"Jibu":"Answer"} ${a + 1}${a > 1 ? (sw?" (si lazima)":" (optional)") : ""}`}
                       aria-label={`${ANSWER_NAMES[a]} answer`}
                       onChange={(e) => editAnswer(i, a, e.target.value)}
                       className="h-10 min-w-0 flex-1 bg-white/15 px-3 text-[15px] font-medium text-inherit placeholder:text-current/60 focus:bg-white/25 focus:outline-none"
                     />
-                    <input type="radio" name={`correct-${i}`} value={a} checked={q.correct === a} onChange={() => edit(i, { correct: a })} aria-label={`Mark ${ANSWER_NAMES[a]} as the right answer`} title="Right answer" className="size-5 accent-white" />
+                    <input type="radio" name={`correct-${i}`} value={a} checked={q.correct === a} onChange={() => edit(i, { correct: a })} aria-label={`Mark ${ANSWER_NAMES[a]} as the right answer`} title={translateUI("Right answer")} className="size-5 accent-white" />
                   </label>
                 ))}
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
                 <label className="flex items-center gap-2">
-                  Time
+                  {translateUI("Time")}
                   <select value={q.time} onChange={(e) => edit(i, { time: Number(e.target.value) })} className={cn(fieldClass, "h-9 w-auto")}>
                     {QUIZ_TIMES.map((t) => (
                       <option key={t} value={t}>
-                        {t} seconds
+                        {t} {translateUI("seconds")}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label className="flex items-center gap-2">
-                  Points
+                  {translateUI("Points")}
                   <select value={q.points} onChange={(e) => edit(i, { points: Number(e.target.value) })} className={cn(fieldClass, "h-9 w-auto")}>
                     {POINTS.map(([value, label]) => (
                       <option key={value} value={value}>
@@ -321,7 +323,7 @@ export function QuizEditor({ quizId: initialId, sw=false }: { sw?:boolean; quizI
                     ))}
                   </select>
                 </label>
-                <span className="text-muted">Tick the circle next to the right answer.</span>
+                <span className="text-muted">{translateUI("Tick the circle next to the right answer.")}</span>
               </div>
             </div>
           </section>

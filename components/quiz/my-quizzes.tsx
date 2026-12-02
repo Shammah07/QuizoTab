@@ -1,4 +1,5 @@
 "use client";
+import {useOperationalText} from "@/components/ui/operational-language";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,6 +15,7 @@ const fieldClass = "h-12 w-full border border-line bg-white/5 px-3 text-base tex
 
 // The list of the host's quizzes, and the "Host live" dialog that starts a game (was the list half of quiz/builder.js)
 export function MyQuizzes({ joinLabel,sw=false }: {sw?:boolean; joinLabel: string }) {
+  const translateUI=useOperationalText();
   const router = useRouter();
   const [quizzes, setQuizzes] = useState<Quiz[] | null>(null);
   const [search,setSearch] = useState("");
@@ -94,7 +96,7 @@ export function MyQuizzes({ joinLabel,sw=false }: {sw?:boolean; joinLabel: strin
     <>
       {!quizzes && !error && <p role="status" className="my-6 text-muted">{sw?"Inapakia chemsha bongo zako…":"Loading your quizzes…"}</p>}
       {!!quizzes?.length && <label className="mt-6 block max-w-md font-semibold">{sw?"Tafuta chemsha bongo":"Find a quiz"}<input type="search" className={fieldClass+" mt-2 rounded-lg"} value={search} onChange={e=>setSearch(e.target.value)}/></label>}
-      {quizzes?.length && !visibleQuizzes?.length ? <p className="mt-4">No matching quizzes. <button className="min-h-11 font-semibold underline" onClick={()=>setSearch("")}>Clear search</button></p> : null}
+      {quizzes?.length && !visibleQuizzes?.length ? <p className="mt-4">{translateUI("No matching quizzes.")} <button className="min-h-11 font-semibold underline" onClick={()=>setSearch("")}>{translateUI("Clear search")}</button></p> : null}
       {error && (
         <p role="alert" className="mt-6 text-sm text-bad">
           {error} <button type="button" className="underline" onClick={()=>void load()}>{sw?"Pakia orodha tena":"Refresh list"}</button>
@@ -103,7 +105,7 @@ export function MyQuizzes({ joinLabel,sw=false }: {sw?:boolean; joinLabel: strin
 
       {quizzes && quizzes.length === 0 && (
         <p className="mt-8 border border-line bg-panel px-5 py-6 text-muted">
-          No quizzes yet. Press <strong className="text-white">New quiz</strong> to build your first one.
+          {translateUI("No quizzes yet. Press")} <strong className="text-white">{translateUI("New quiz")}</strong> {translateUI("to build your first one.")}
         </p>
       )}
 
@@ -114,7 +116,7 @@ export function MyQuizzes({ joinLabel,sw=false }: {sw?:boolean; joinLabel: strin
               <div className="min-w-0">
                 <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-white [font-stretch:100%]">
                   <span className="truncate">{quiz.title}</span>
-                  {quiz.is_public && <span className="bg-live px-1.5 py-0.5 text-[11px] font-bold text-white">Public</span>}
+                  {quiz.is_public && <span className="bg-live px-1.5 py-0.5 text-[11px] font-bold text-white">{translateUI("Public")}</span>}
                 </h2>
                 <p className="text-sm text-muted">
                   {plural(quiz.count, "question")}
@@ -123,10 +125,10 @@ export function MyQuizzes({ joinLabel,sw=false }: {sw?:boolean; joinLabel: strin
               </div>
               <div className="flex flex-wrap gap-2">
                 <ButtonLink href={`/quiz/${quiz.id}/edit`} variant="line" size="sm">
-                  Edit
+                  {translateUI("Edit")}
                 </ButtonLink>
                 <Button variant="line" size="sm" onClick={() => remove(quiz)}>
-                  Delete
+                  {translateUI("Delete")}
                 </Button>
                 <Button size="sm" onClick={() => openLaunch(quiz)}>
                   {sw?"Anzisha mchezo":"Host live"}
@@ -139,22 +141,22 @@ export function MyQuizzes({ joinLabel,sw=false }: {sw?:boolean; joinLabel: strin
 
       <Modal open={launching !== null} onClose={() => setLaunching(null)} title={launching ? `Host ${launching.title}` : ""}>
         <p className="mb-5 text-sm text-muted">
-          Open this on the screen everyone can see. Players join at <strong className="text-white">{joinLabel}</strong> with the PIN shown there.
+          {translateUI("Open this on the screen everyone can see. Players join at")} <strong className="text-white">{joinLabel}</strong> {translateUI("with the PIN shown there.")}
         </p>
 
         <label className="mb-4 block">
-          <span className="mb-1.5 block text-sm font-medium">How will people play?</span>
+          <span className="mb-1.5 block text-sm font-medium">{translateUI("How will people play?")}</span>
           <select value={mode} onChange={(e) => chooseMode(e.target.value as "solo" | "tournament")} className={fieldClass}>
-            <option value="solo">Everyone plays with their own nickname</option>
-            <option value="tournament">As a tournament round: each team plays on one phone</option>
+            <option value="solo">{translateUI("Everyone plays with their own nickname")}</option>
+            <option value="tournament">{translateUI("As a tournament round: each team plays on one phone")}</option>
           </select>
         </label>
 
         {mode === "tournament" && (
           <>
-            {tournamentError && <p role="alert" className="mb-3">{tournamentError} <button className="underline" onClick={()=>void chooseMode("tournament")}>Retry tournament list</button></p>}
+            {tournamentError && <p role="alert" className="mb-3">{tournamentError} <button className="underline" onClick={()=>void chooseMode("tournament")}>{translateUI("Retry tournament list")}</button></p>}
             <label className="mb-4 block">
-              <span className="mb-1.5 block text-sm font-medium">Tournament</span>
+              <span className="mb-1.5 block text-sm font-medium">{translateUI("Tournament")}</span>
               <select value={tournamentId} onChange={(e) => chooseTournament(e.target.value)} className={fieldClass} disabled={!tournaments}>
                 {!tournaments && <option>{tournamentError ? "Tournament list unavailable" : "Loading your tournaments…"}</option>}
                 {tournaments && tournaments.length === 0 && <option value="">{sw?"Hakuna mashindano yanayofaa":"No active tournaments eligible for quiz scoring"}</option>}
@@ -166,7 +168,7 @@ export function MyQuizzes({ joinLabel,sw=false }: {sw?:boolean; joinLabel: strin
               </select>
             </label>
             <label className="mb-4 block">
-              <span className="mb-1.5 block text-sm font-medium">Round the scores go to</span>
+              <span className="mb-1.5 block text-sm font-medium">{translateUI("Round the scores go to")}</span>
               <select value={roundId} onChange={(e) => setRoundId(e.target.value)} className={fieldClass}>
                 {rounds.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -186,19 +188,19 @@ export function MyQuizzes({ joinLabel,sw=false }: {sw?:boolean; joinLabel: strin
         )}
         <div className="flex justify-end gap-2">
           <Button variant="line" size="sm" onClick={() => setLaunching(null)}>
-            Cancel
+            {translateUI("Cancel")}
           </Button>
           <Button size="sm" onClick={launch} disabled={opening || (mode==="tournament" && (!tournamentId || !roundId))}>
-            {opening ? "Opening…" : "Open the big screen"}
+            {opening ? (sw?"Inafungua…":"Opening…") : (sw?"Fungua skrini kubwa":"Open the big screen")}
           </Button>
         </div>
       </Modal>
 
       {/* The link to the public list sits here too, so a host who only wants to play finds it */}
       <p className="mt-10 text-sm text-muted">
-        Want to play on your own?{" "}
+        {translateUI("Want to play on your own?")}{" "}
         <Link href="/quiz/explore" className="font-semibold text-live hover:underline">
-          Browse public quizzes
+          {translateUI("Browse public quizzes")}
         </Link>
       </p>
     </>

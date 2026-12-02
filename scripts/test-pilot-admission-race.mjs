@@ -19,7 +19,7 @@ const pins={projectId:"noisy-violet-99522280",branchId:"br-restless-king-bdli89o
   directHost:"ep-long-fog-bdc5rxjn.c-8.us-east-2.aws.neon.tech",database:"quizotab_pilot",setupRole:"quizotab_pilot_setup",runtimeRole:"quizotab_pilot_app"};
 
 const bin = resolve(process.argv[2]);
-if (process.argv.includes("--visual")) {
+if (process.argv.includes("--visual") || process.argv.includes("--organizer")) {
   rejectInherited(process.env);
   for (const file of [".env",".env.local",".env.development",".env.development.local"])
     assert.ok(!existsSync(file),"Local visual review requires a checkout without application dotenv files.");
@@ -57,7 +57,10 @@ try {
     set session authorization quizotab_pilot_setup; set neon.project_id='${pins.projectId}';
     set neon.branch_id='${pins.branchId}'; set neon.endpoint_id='${pins.endpointId}'`);
   const db=drizzle(admin);
-  if(process.argv.includes("--visual")) {
+  if(process.argv.includes("--organizer")) {
+    const {organizerReview}=await import("./organizer-review.mjs");
+    await organizerReview({admin,bootstrap,pins,db,port,dir});
+  } else if(process.argv.includes("--visual")) {
     const {visualReview}=await import("./visual-review.mjs");
     await visualReview({admin,bootstrap,dir,port});
   } else if(process.argv.includes("--staging")) {

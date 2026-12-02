@@ -12,7 +12,8 @@ import { EmptyNote, Field, fieldClass, iconButtonClass, panelClass, Select } fro
 
 // The Rooms tab: each room gets a host chair judge and panelists; a judge sits in one room only
 
-export function RoomsPanel({ endpoint, judges, onSaved }: { endpoint: string; judges: Judge[]; onSaved: () => void }) {
+export function RoomsPanel({ lang, roomScoring, endpoint, judges, onSaved }: { lang:"en"|"sw"; roomScoring:boolean; endpoint: string; judges: Judge[]; onSaved: () => void }) {
+  const sw=lang==="sw";
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [setup, setSetup] = useState<RoomSetup | null>(null);
@@ -60,20 +61,20 @@ export function RoomsPanel({ endpoint, judges, onSaved }: { endpoint: string; ju
   };
 
   if (!setup) return error
-    ? <div><Alert type="error">{error}</Alert><Button onClick={() => setRefresh(v => v + 1)}>Retry</Button></div>
-    : <p>Loading room assignments…</p>;
+    ? <div><Alert type="error">{error}</Alert><Button onClick={() => setRefresh(v => v + 1)}>{sw?"Jaribu tena":"Retry"}</Button></div>
+    : <p>{sw?"Inapakia maafisa wa vyumba…":"Loading room assignments…"}</p>;
 
   return (
     <fieldset disabled={busy} className="flex flex-col gap-5">
       <form onSubmit={addRoom} className="flex gap-2">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Room name or number" aria-label="Room name" maxLength={80} className={fieldClass} />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={sw?"Jina au namba ya chumba":"Room name or number"} aria-label={sw?"Jina la chumba":"Room name"} maxLength={80} className={fieldClass} />
         <Button type="submit" size="sm" className="h-12 shrink-0">
-          <Plus aria-hidden="true" className="mr-2 size-4" /> Add room
+          <Plus aria-hidden="true" className="mr-2 size-4" /> {sw?"Ongeza chumba":"Add room"}
         </Button>
       </form>
       {error && <Alert type="error">{error}</Alert>}
-      {judges.length === 0 && <p className="text-sm text-muted">Add judges first, then give each room its host chair judge and panelists.</p>}
-      {rooms.length === 0 && <EmptyNote>No rooms yet. Rooms are optional: the draw shows which room each match plays in.</EmptyNote>}
+      {!roomScoring && judges.length === 0 && <p className="text-sm text-muted">Add judges first, then give each room its host chair judge and panelists.</p>}
+      {rooms.length === 0 && <EmptyNote>{roomScoring ? (sw?"Unda chumba, kisha mteue mwamuzi na msimamizi wa kuhakiki alama.":"Create a room, then assign its scoring judge and an independent room host.") : (sw?"Bado hakuna vyumba. Unaweza kuweka chumba cha kila mechi kwenye droo.":"No rooms yet. Rooms are optional: the draw shows which room each match plays in.")}</EmptyNote>}
 
       <ul className="flex flex-col gap-3">
         {rooms.map((room) => {
@@ -85,7 +86,7 @@ export function RoomsPanel({ endpoint, judges, onSaved }: { endpoint: string; ju
                 void save({ action: "rename", roomId: room.id, name: String(new FormData(event.currentTarget).get("name")) });
               }}>
                 <input aria-label={`Rename ${room.name}`} className={fieldClass} name="name" defaultValue={room.name} maxLength={80} required />
-                <Button type="submit" size="sm">Rename room</Button>
+                <Button type="submit" size="sm">{sw?"Badilisha jina la chumba":"Rename room"}</Button>
               </form>
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-lg font-bold text-white [font-stretch:100%]">{room.name}</h3>
@@ -93,7 +94,7 @@ export function RoomsPanel({ endpoint, judges, onSaved }: { endpoint: string; ju
                   <Trash2 aria-hidden="true" className="size-4" />
                 </button>
               </div>
-              <Select label="Host chair judge" value={room.judgeId} onChange={(e) => update(room.id, (r) => ({ ...r, judgeId: e.target.value, panelistIds: r.panelistIds.filter((id) => id !== e.target.value) }))}>
+              {!roomScoring && <><Select label="Host chair judge" value={room.judgeId} onChange={(e) => update(room.id, (r) => ({ ...r, judgeId: e.target.value, panelistIds: r.panelistIds.filter((id) => id !== e.target.value) }))}>
                 <option value="">Assign host chair judge</option>
                 {judges
                   .filter((judge) => judge.id === room.judgeId || !taken.has(judge.id))
@@ -129,13 +130,13 @@ export function RoomsPanel({ endpoint, judges, onSaved }: { endpoint: string; ju
                     <Plus aria-hidden="true" className="mr-2 size-4" /> Add panelist
                   </Button>
                 </div>
-              </Field>
-              <Field label="Account-bound room staff">
-                <p className="text-sm text-muted">These accounts are assigned for room scoring when it becomes available. The chair and panelist labels above appear on the legacy draw.</p>
+              </Field></>}
+              <Field label={sw?"Maafisa wa chumba":"Account-bound room staff"}>
+                <p className="text-sm text-muted">{roomScoring ? (sw?"Teua mwamuzi wa kuwasilisha alama na msimamizi tofauti wa kuzihakiki.":"Assign a judge to submit scores and a different room host to verify them.") : (sw?"Majina ya jopo yanaonekana kwenye droo. Uteuzi wa akaunti unahusu alama za vyumba.":"Chair and panelist labels appear on the legacy draw. Account assignments apply to room scoring.")}</p>
                 {setup?.assignments.filter(a => a.roomId === room.id).map(a => (
                   <div key={a.id} className="flex items-center justify-between gap-2">
-                    <span>{a.role === "judge" ? "Judge" : "Room host"} · {a.name} ({a.email})</span>
-                    <Button size="sm" variant="line" onClick={() => save({ action: "revoke", roomId: room.id, assignmentId: a.id })}>Revoke</Button>
+                    <span>{a.role === "judge" ? (sw?"Mwamuzi":"Judge") : (sw?"Msimamizi wa chumba":"Room host")} · {a.name} ({a.email})</span>
+                    <Button size="sm" variant="line" onClick={() => save({ action: "revoke", roomId: room.id, assignmentId: a.id })}>{sw?"Ondoa uteuzi":"Revoke"}</Button>
                   </div>
                 ))}
                 <form className="flex flex-wrap gap-2" onSubmit={event => {
@@ -143,9 +144,9 @@ export function RoomsPanel({ endpoint, judges, onSaved }: { endpoint: string; ju
                   const fields = new FormData(event.currentTarget);
                   void save({ action: "assign", roomId: room.id, email: String(fields.get("email")), role: fields.get("role") === "room_host" ? "room_host" : "judge" });
                 }}>
-                  <input aria-label="Verified account email" name="email" type="email" required placeholder="Verified account email" className={fieldClass} />
-                  <select aria-label="Room staff role" name="role" className={fieldClass}><option value="judge">Add judge</option><option value="room_host">Assign or replace room host</option></select>
-                  <Button size="sm" type="submit">Assign account</Button>
+                  <input aria-label={sw?"Barua pepe ya akaunti iliyothibitishwa":"Verified account email"} name="email" type="email" required placeholder={sw?"Barua pepe ya akaunti iliyothibitishwa":"Verified account email"} className={fieldClass} />
+                  <select aria-label={sw?"Jukumu la afisa":"Room staff role"} name="role" className={fieldClass}><option value="judge">{sw?"Teua mwamuzi":"Add judge"}</option><option value="room_host">{sw?"Teua au badilisha msimamizi wa chumba":"Assign or replace room host"}</option></select>
+                  <Button size="sm" type="submit">{sw?"Teua akaunti":"Assign account"}</Button>
                 </form>
               </Field>
             </li>
